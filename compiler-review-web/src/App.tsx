@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Award,
+  BookOpenCheck,
   Code2,
   Eye,
   EyeOff,
@@ -19,11 +20,12 @@ import { useQuizStore } from './hooks/useQuizStore';
 import { OnThisPageDropdown } from './components/OnThisPageDropdown';
 import { HubPage } from './pages/HubPage';
 import { SampleExamPage } from './pages/SampleExamPage';
+import { PracticePage } from './pages/PracticePage';
 import { ResourcesPage } from './pages/ResourcesPage';
 import { ChapterView } from './pages/ChapterView';
 
 const VALID_ROUTES: AppRoute[] = [
-  'hub', 'samples', 'resources', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08',
+  'hub', 'samples', 'practice', 'resources', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08',
 ];
 
 function parseHash(): AppRoute {
@@ -76,6 +78,16 @@ export default function App() {
           className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 font-semibold transition ${route === 'samples' ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' : 'text-rose-600 hover:bg-rose-50/70 dark:text-rose-400 dark:hover:bg-rose-950/40'}`}
         >
           <Award className="h-3.5 w-3.5" /> 9 道官方样题全解
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('practice')}
+          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 font-semibold transition ${route === 'practice' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-indigo-700 hover:bg-indigo-50/70 dark:text-indigo-400 dark:hover:bg-indigo-950/40'}`}
+        >
+          <span className="inline-flex items-center gap-2">
+            <BookOpenCheck className="h-3.5 w-3.5" /> 作业与实验精讲
+          </span>
+          <span className="font-mono text-[10px] opacity-75">8+4</span>
         </button>
         <button
           type="button"
@@ -139,6 +151,13 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => navigate('practice')}
+            className="hidden items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 md:inline-flex dark:bg-indigo-950/60 dark:text-indigo-300"
+          >
+            <BookOpenCheck className="h-3.5 w-3.5" /> 作业&amp;实验
+          </button>
+          <button
+            type="button"
             onClick={() => navigate('resources')}
             className="hidden items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-100 md:inline-flex dark:bg-teal-950/60 dark:text-teal-300"
           >
@@ -197,6 +216,8 @@ export default function App() {
             />
           ) : route === 'samples' ? (
             <SampleExamPage onNavigate={navigate} />
+          ) : route === 'practice' ? (
+            <PracticePage onNavigate={navigate} />
           ) : route === 'resources' ? (
             <ResourcesPage onNavigate={navigate} />
           ) : activeChapter ? (

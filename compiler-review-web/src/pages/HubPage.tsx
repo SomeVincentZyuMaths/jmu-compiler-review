@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  BookOpenCheck,
   CalendarClock,
   CheckCircle2,
   Circle,
@@ -91,6 +92,14 @@ export const HubPage: React.FC<HubPageProps> = ({
             className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
             从第 1 章顺序刷
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('practice')}
+            className="inline-flex items-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50/70 px-5 py-2.5 text-sm font-semibold text-indigo-800 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200 dark:hover:bg-indigo-900/60"
+          >
+            <BookOpenCheck className="h-4 w-4" />
+            8 次作业 + 4 次实验精讲
           </button>
           <button
             type="button"
