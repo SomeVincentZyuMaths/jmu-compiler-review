@@ -1,0 +1,15 @@
+{
+  "name": "jmu-compiler-archive",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node download.cjs",
+    "index": "node index.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

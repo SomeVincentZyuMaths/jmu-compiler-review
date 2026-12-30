@@ -1,0 +1,43 @@
+# 默认自动识别文本并统一为 LF 行尾
+* text=auto eol=lf
+
+# 源代码与配置文件统一 LF
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Windows 脚本统一 CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.pptx binary
+*.docx binary
+*.exe binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.mp4 binary
+*.mp3 binary

@@ -1,0 +1,52 @@
+# 课程原始课件与本地归档（大体积 PDF / ZIP / 二进制资料，不入库）
+download/
+
+# 依赖与构建产物
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.vite/
+**/*.local
+
+# 环境变量与敏感文件
+.env
+.env.*
+!.env.example
+
+# 媒体与大体积二进制文件
+*.pdf
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.exe
+*.mp4
+*.mp3
+*.wav
+*.mkv
+
+# 日志、缓存与临时文件
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+__pycache__/
+*.py[cod]
+.venv/
+
+# 编辑器与系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
