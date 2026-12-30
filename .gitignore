@@ -1,5 +1,6 @@
 # 课程原始课件与本地归档（大体积 PDF / ZIP / 二进制资料，不入库）
 download/
+temp/
 
 # 依赖与构建产物
 **/node_modules/
