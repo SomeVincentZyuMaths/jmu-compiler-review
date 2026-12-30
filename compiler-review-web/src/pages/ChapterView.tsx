@@ -17,6 +17,8 @@ import type { MasteryStatus } from '../hooks/useProgress';
 import type { QuizRecord } from '../hooks/useQuizStore';
 import { ChapterLab } from '../components/labs/CompilerLabs';
 import { IndustryPanel } from '../components/IndustryPanel';
+import { QaDeepDiveList } from '../components/QaDeepDiveList';
+import { QA_DEEP_DIVES } from '../data/deepDives';
 
 interface ChapterViewProps {
   chapter: ChapterMeta;
@@ -305,6 +307,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                 <span><strong>避坑：</strong>{qa.pitfall}</span>
               </div>
             )}
+            {QA_DEEP_DIVES[qa.id] && <QaDeepDiveList items={QA_DEEP_DIVES[qa.id]} />}
           </article>
         ))}
 
