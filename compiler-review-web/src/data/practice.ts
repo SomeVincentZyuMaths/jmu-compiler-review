@@ -29,6 +29,7 @@ export interface HwProblem {
     code: string;
   };
   table?: {
+    caption?: string;
     headers: string[];
     rows: string[][];
   };
@@ -202,6 +203,84 @@ A．汇编程序的翻译    B．高级语言程序的解释执行    C．机器
         ],
         answer:
           '① 词法分析器（Lexical Analyzer / Lexer / Scanner）：输入源程序字符流（Character Stream），切分并识别单词符号（Token：关键字 Keyword、标识符 Identifier、常数 Constant/Literal、界符 Delimiter 等）。\n② 语法分析器（Syntax Analyzer / Parser）：接收单词流（Token Stream），分析语法结构、构造语法树（Syntax Tree / Parse Tree）并检查语法错误（Syntax Error）。\n③ 语义分析器（Semantic Analyzer）：进行静态语义检查（Static Semantic Analysis，如类型检查 Type Checking、未声明引用 Undeclared Reference 等）。\n④ 中间代码生成器（Intermediate Code Generator）：生成与机器无关的中间代码 / 中间表示（Intermediate Code / Intermediate Representation, IR，如四元式 Quadruple、逆波兰式 Reverse Polish Notation / RPN）。\n⑤ 代码优化器（Code Optimizer）：对中间代码做等价变换（Equivalent Transformation），提高时空效率（Time & Space Efficiency）。\n⑥ 目标代码生成器（Target Code Generator / Codegen）：将中间代码翻译成目标机器指令（Target Machine Instructions，如汇编代码 Assembly Code / 机器码 Machine Code）。\n⑦ 表格管理程序（Symbol Table Manager / Table Management）：管理符号表（Symbol Table），记录标识符（Identifier）的名字（Name）、类型（Type）、地址（Address / Offset）等信息，供各阶段频繁查询修改。\n⑧ 错误处理程序（Error Handler）：在各阶段发现错误后报告位置（Location）、类型（Error Type）并尽量恢复（Error Recovery）以继续编译。',
+        table: {
+          caption: '专有名词英文词源 & 词根拆解（辅助理解与记忆）',
+          headers: ['专有名词', '英文词根拆解', '词源故事 & 同源词', '怎么辅助理解'],
+          rows: [
+            [
+              '**Lexical / Lexer / Scanner**\n词法 / 词法分析器 / 扫描器',
+              '`lex-`（词）+ `-ical`（……的）\n`Lexer` = `lex` + `-er`（执行者简写）\n`Scan` + `-er`（执行者）',
+              '`lex-` 来自古希腊语 `lexis`（词、表达），源自 `legein`（说、读、挑选）。同源词：`lexicon`（词典）、`lexeme`（词素）、`dyslexia`（阅读障碍）。`Scanner` 来自拉丁语 `scandere`（攀登 → 逐格扫描）。',
+              '先**逐字扫描**字符流，把连在一起的字母串切成词典里的一个个“**词**”。顺手区分：`Lexeme` 是源码原串，`Token` 是贴完标签后的记号。',
+            ],
+            [
+              '**Token**\n单词符号 / 记号',
+              '单词本体（不可再拆）',
+              '源自古英语 `tacen`（记号、标志、凭证），与德语 `Zeichen`（符号）同源，也和英语 `teach`（指点/出示）同根。',
+              '像游乐场/地铁的**代币凭证**：语法分析器像检票机，只关心 `<ID>`、`<NUM>` 这类标签，不用重新读每个字符。',
+            ],
+            [
+              '**Keyword / Identifier**\n关键字 / 标识符',
+              '`key`（钥匙/关键）+ `word`（词）\n`idem`（相同）+ `-ficare`（使成为）+ `-er`',
+              '`Identifier` 来自拉丁语 `idem`（同一个）+ `-ficare`（造出/确认），字面即“让人认出是同一个东西”。同源词：`identity`（身份）、`identical`（完全相同的）。',
+              '`Keyword` 是语言预留的“**钥匙词**”（`if`/`while`）；`Identifier` 是你给变量/函数起的“**身份证名**”。',
+            ],
+            [
+              '**Literal / Delimiter**\n字面量 / 界符',
+              '`littera`（字母、字面）+ `-al`\n`de-`（划开）+ `limes`（边界）+ `-er`',
+              '`Literal` 来自拉丁语 `littera`（字母、文字），同源词：`literature`（文学）、`literacy`（识字）。`Delimiter` 来自拉丁语 `de-` + `limes`（疆界），同源词：`limit`（限制）。',
+              '`Literal` 就是直接写在代码**字面上**的值（`42`、`"hi"`）；`Delimiter` 是把代码切开的**边界符**（`;`、`,`、`{}`）。',
+            ],
+            [
+              '**Syntax / Parser**\n语法 / 语法分析器',
+              '`syn-`（一起）+ `tax-`（排列）\n`pars`（部分）→ `parse` + `-er`',
+              '`Syntax` 来自古希腊语 `syntaxis`（共同排列的秩序）。同源词：`sync`（同步）、`synthesis`（合成）、`taxonomy`（分类学）。`Parser` 来自拉丁语 `pars`（部分），原指把句子拆成词性成分；同源词：`part`、`partial`。',
+              '`Syntax` 管词**怎么按秩序排在一起**才合法；`Parser` 把句子拆成**主谓宾结构树**（`Parse Tree`）。',
+            ],
+            [
+              '**Semantic**\n语义',
+              '`sema`（记号/含义）+ `-ntic`（……的）',
+              '来自古希腊语 `semantikos`（有意义的、能指示的），词根 `sema` 表示“信号、含义”。同源词：`semaphore`（信号旗、操作系统里的**信号量**）、`semiology`（符号学）。',
+              '语法只管“句子通不通”，语义才管“**有没有意义/合不合理**”（如 `int x = "abc"` 类型错误、变量未声明）。',
+            ],
+            [
+              '**Intermediate Representation (IR)**\n中间代码 / 中间表示',
+              '`inter-`（之间）+ `medius`（中间）+ `-ate`\n`re-`（再）+ `present`（呈现）',
+              '`inter-` + `medius` = 处在两头之间的。同源词：`interface`（接口）、`Internet`（网间网）、`media`（媒介）。`Representation` 即“换一种形式重新呈现”。',
+              '夹在“高级语言前端”和“CPU 机器码后端”之间的**通用普通话/世界语**，把前后端解耦。',
+            ],
+            [
+              '**Quadruple / RPN**\n四元式 / 逆波兰式',
+              '`quattuor`（四）+ `-plus`（重/倍）\n`Reverse` + `Polish` + `Notation`',
+              '`Quadruple` 来自拉丁语 `quattuor`（四），同源词：`quad`（四核/象限）、`quarter`（1/4）、`triple`（三元式）。`Polish` 指波兰数学家 Jan Łukasiewicz（他发明前缀波兰式，把运算符反过来放后面就叫**逆波兰式**）。',
+              '四元式就是 **4 个格子一组的指令条** `(op, arg1, arg2, result)`；RPN 就是“**后缀表达式**”，天然用栈求值。',
+            ],
+            [
+              '**Code Optimizer**\n代码优化器',
+              '`optimus`（最好的）+ `-ize`（使……化）+ `-er`',
+              '来自拉丁语 `optimus`（`bonus`“好”的最高级，意为“最好的”）。同源词：`optimal`（最优的）、`optimism`（乐观主义）。',
+              '前提是**等价变换**（结果不变），在此基础上尽量改得**最快、最省内存**。',
+            ],
+            [
+              '**Target / Codegen**\n目标代码生成器',
+              '`targe`（小圆盾 → 靶子）\n`Code` + `gen-`（产生）+ `-er`',
+              '`Target` 来自古法语 `targe`（练箭时用的圆盾靶子）。`Generator` 来自拉丁语 `generare`（生育、产生）；同源词：`gene`（基因）、`generate`（生成）、`engine`（引擎）。`Codegen` 是工程常用简写。',
+              '编译器瞄准的那台目标机器就是**靶子**，`Codegen` 把中间代码“**生产**”成该机器的汇编/机器码。',
+            ],
+            [
+              '**Symbol Table Manager**\n表格管理程序',
+              '`syn-`（一起）+ `bol-`（抛/投）\n`tabula`（木板 → 表格）',
+              '`Symbol` 来自古希腊语 `symbolon`：古人把一块信物掰成两半，以后**合到一起**就能认出对方；`ballein`（抛）同源词有 `ballistic`（弹道）、`problem`（抛到面前的难题）。`Table` 来自拉丁语 `tabula`（木板、清单）。',
+              '标识符在词法、语法、语义、代码生成里反复碰头，靠这张“**信物对账表**”统一查改它的名字、类型、地址。',
+            ],
+            [
+              '**Error Handler / Recovery**\n错误处理 / 恢复',
+              '`errare`（走岔路）\n`hand`（手）+ `-le` + `-er`\n`recuperare`（重新找回）',
+              '`Error` 来自拉丁语 `errare`（偏离正道、游荡），同源词：`err`、`erratic`。`Recovery` 来自拉丁语 `recuperare` → 古法语 `recovrer`（重新拿回，**不是** `re-` + `cover`！）。',
+              '代码“**走岔路**”时，`Handler` 伸手“**接住**”并报错，再 `Recovery` **找回正轨**继续往下检查，避免一错就停。',
+            ],
+          ],
+        },
       },
     ],
   },
