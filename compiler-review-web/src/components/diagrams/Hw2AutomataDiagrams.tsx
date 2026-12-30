@@ -397,7 +397,7 @@ export const T11DfaGraph: React.FC = () => (
   <SvgWrap
     title="习题 2.11 答案 · 等价 8 状态 DFA M'（S 为初态，C / D / F / G 为终态）"
     subtitle="双圈状态均为含 Y' 的终态子集 · 对照官方 P23 核对"
-    viewBox="0 0 620 270"
+    viewBox="0 0 620 296"
     maxWidth="640px"
   >
     {/* S(90,135) -> A(200,82) [a] */}
@@ -461,8 +461,8 @@ export const T11DfaGraph: React.FC = () => (
     <StateNode cx={505} cy={192} label="G" accept accent="emerald" />
 
     {/* Tiny subset legend */}
-    <text x={14} y={258} fontSize="10" className="fill-slate-500" fontFamily="ui-monospace, Consolas, monospace">
-      S={'{X\',X}'} A={'{1}'} B={'{2}'} C={'{2,3,Y,Y\'}'} D={'{2,Y,Y\'}'} E={'{2,4}'} F={'{2,3,4,Y,Y\'}'} G={'{2,4,Y,Y\'}'}
+    <text x={310} y={284} textAnchor="middle" fontSize="10" className="fill-slate-500" fontFamily="ui-monospace, Consolas, monospace">
+      S={'{X\',X}'}  A={'{1}'}  B={'{2}'}  C={'{2,3,Y,Y\'}'}  D={'{2,Y,Y\'}'}  E={'{2,4}'}  F={'{2,3,4,Y,Y\'}'}  G={'{2,4,Y,Y\'}'}
     </text>
   </SvgWrap>
 );
