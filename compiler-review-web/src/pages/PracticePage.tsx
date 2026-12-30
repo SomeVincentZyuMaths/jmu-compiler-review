@@ -335,7 +335,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                     <h2 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
                       {lab.title}
                     </h2>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{lab.bigPicture}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{renderInlineCode(lab.bigPicture)}</div>
                   </div>
                   <ChevronDown
                     className={`mt-1 h-5 w-5 shrink-0 text-cyan-600 transition-transform duration-200 dark:text-cyan-400 ${
