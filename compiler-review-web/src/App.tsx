@@ -4,6 +4,7 @@ import {
   Code2,
   Eye,
   EyeOff,
+  FolderArchive,
   Home,
   Menu,
   Monitor,
@@ -18,10 +19,11 @@ import { useProgress } from './hooks/useProgress';
 import { useQuizStore } from './hooks/useQuizStore';
 import { HubPage } from './pages/HubPage';
 import { SampleExamPage } from './pages/SampleExamPage';
+import { ResourcesPage } from './pages/ResourcesPage';
 import { ChapterView } from './pages/ChapterView';
 
 const VALID_ROUTES: AppRoute[] = [
-  'hub', 'samples', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08',
+  'hub', 'samples', 'resources', 'ch01', 'ch02', 'ch03', 'ch04', 'ch05', 'ch06', 'ch07', 'ch08',
 ];
 
 function parseHash(): AppRoute {
@@ -76,6 +78,16 @@ export default function App() {
         >
           <Award className="h-3.5 w-3.5" /> 9 道官方样题全解
         </button>
+        <button
+          type="button"
+          onClick={() => navigate('resources')}
+          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 font-semibold transition ${route === 'resources' ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300' : 'text-teal-700 hover:bg-teal-50/70 dark:text-teal-400 dark:hover:bg-teal-950/40'}`}
+        >
+          <span className="inline-flex items-center gap-2">
+            <FolderArchive className="h-3.5 w-3.5" /> 课程资料索引
+          </span>
+          <span className="font-mono text-[10px] opacity-75">60</span>
+        </button>
 
         <div className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
           全部 8 章课件与作业
@@ -125,6 +137,13 @@ export default function App() {
             className="hidden items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 sm:inline-flex dark:bg-rose-950/60 dark:text-rose-300"
           >
             <Award className="h-3.5 w-3.5" /> 样题实战
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('resources')}
+            className="hidden items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-100 md:inline-flex dark:bg-teal-950/60 dark:text-teal-300"
+          >
+            <FolderArchive className="h-3.5 w-3.5" /> 资料索引
           </button>
         </div>
 
@@ -190,6 +209,8 @@ export default function App() {
             />
           ) : route === 'samples' ? (
             <SampleExamPage onNavigate={navigate} />
+          ) : route === 'resources' ? (
+            <ResourcesPage onNavigate={navigate} />
           ) : activeChapter ? (
             <ChapterView
               chapter={activeChapter}

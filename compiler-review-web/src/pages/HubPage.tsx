@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Circle,
   FileCode2,
+  FolderArchive,
   HelpCircle,
   RotateCcw,
   Sparkles,
@@ -90,6 +91,14 @@ export const HubPage: React.FC<HubPageProps> = ({
             className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
             从第 1 章顺序刷
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('resources')}
+            className="inline-flex items-center gap-2 rounded-xl border border-teal-300 bg-teal-50/70 px-5 py-2.5 text-sm font-semibold text-teal-800 transition hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200 dark:hover:bg-teal-900/60"
+          >
+            <FolderArchive className="h-4 w-4" />
+            资料与归档索引 (60)
           </button>
         </div>
 

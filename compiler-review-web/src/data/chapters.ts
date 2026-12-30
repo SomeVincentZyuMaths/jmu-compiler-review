@@ -1,5 +1,5 @@
-export type AppRoute = 'hub' | 'samples' | 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08';
-export type ChapterId = Exclude<AppRoute, 'hub' | 'samples'>;
+export type AppRoute = 'hub' | 'samples' | 'resources' | 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05' | 'ch06' | 'ch07' | 'ch08';
+export type ChapterId = Exclude<AppRoute, 'hub' | 'samples' | 'resources'>;
 
 export interface ExamPoint {
   id: string;
