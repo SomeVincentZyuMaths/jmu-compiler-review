@@ -17,6 +17,7 @@ import type { MasteryStatus } from '../hooks/useProgress';
 import type { QuizRecord } from '../hooks/useQuizStore';
 import type { StudyMode } from '../hooks/useStudyMode';
 import { ChapterLab } from '../components/labs/CompilerLabs';
+import { IndustryPanel } from '../components/IndustryPanel';
 
 interface ChapterViewProps {
   chapter: ChapterMeta;
@@ -91,7 +92,8 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
             ['sec-lab', '02 互动实验室'],
             ['sec-quiz', `03 随堂自测 (${chQuizzes.length})`],
             ['sec-glossary', `04 缩写词典 (${terms.length})`],
-            ['sec-qa', `05 作业简答 (${chapter.qaList.length})`],
+            ['sec-industry', '05 真实工业'],
+            ['sec-qa', `06 作业简答 (${chapter.qaList.length})`],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -264,10 +266,13 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
         </div>
       </section>
 
-      {/* 05 作业简答逐题解答 */}
+      {/* 05 真实工业界对照（默认折叠） */}
+      <IndustryPanel chapterId={chapter.id} />
+
+      {/* 06 作业简答逐题解答 */}
       <section id="sec-qa" className="scroll-mt-20 space-y-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-          <span className="rounded bg-rose-600 px-2 py-0.5 font-mono text-xs text-white">05</span>
+          <span className="rounded bg-rose-600 px-2 py-0.5 font-mono text-xs text-white">06</span>
           作业简答 &amp; 原题逐条解答
         </h2>
         {chapter.qaList.map((qa, i) => (
