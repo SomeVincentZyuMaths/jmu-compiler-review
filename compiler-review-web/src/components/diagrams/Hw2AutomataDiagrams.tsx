@@ -1,0 +1,513 @@
+import React from 'react';
+
+interface SvgWrapProps {
+  title: string;
+  subtitle?: string;
+  viewBox: string;
+  maxWidth?: string;
+  children: React.ReactNode;
+}
+
+const SvgWrap: React.FC<SvgWrapProps> = ({
+  title,
+  subtitle,
+  viewBox,
+  maxWidth = '640px',
+  children,
+}) => (
+  <figure className="overflow-hidden rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700/80 dark:bg-slate-950/90">
+    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+      <figcaption className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+        {title}
+      </figcaption>
+      {subtitle && (
+        <span className="text-[10px] text-slate-500 dark:text-slate-400">{subtitle}</span>
+      )}
+    </div>
+    <svg
+      viewBox={viewBox}
+      className="mx-auto block h-auto w-full text-slate-800 dark:text-slate-200"
+      style={{ maxWidth }}
+      role="img"
+      aria-label={title}
+    >
+      <defs>
+        <marker
+          id="hw2-arrow"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="currentColor" />
+        </marker>
+        <marker
+          id="hw2-arrow-cyan"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#06b6d4" />
+        </marker>
+        <marker
+          id="hw2-arrow-emerald"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#10b981" />
+        </marker>
+      </defs>
+      {children}
+    </svg>
+  </figure>
+);
+
+const StateNode: React.FC<{
+  cx: number;
+  cy: number;
+  label: string;
+  r?: number;
+  accept?: boolean;
+  start?: boolean;
+  accent?: 'default' | 'cyan' | 'emerald' | 'amber' | 'dashed';
+}> = ({ cx, cy, label, r = 20, accept, start, accent = 'default' }) => {
+  const stroke =
+    accent === 'cyan'
+      ? '#06b6d4'
+      : accent === 'emerald'
+        ? '#10b981'
+        : accent === 'amber'
+          ? '#f59e0b'
+          : 'currentColor';
+  const fill =
+    accent === 'cyan'
+      ? 'rgba(6,182,212,0.14)'
+      : accent === 'emerald'
+        ? 'rgba(16,185,129,0.15)'
+        : accent === 'amber'
+          ? 'rgba(245,158,11,0.14)'
+          : 'rgba(148,163,184,0.10)';
+  return (
+    <g>
+      {start && (
+        <line
+          x1={cx - r - 30}
+          y1={cy}
+          x2={cx - r - 3}
+          y2={cy}
+          stroke="#06b6d4"
+          strokeWidth={2}
+          markerEnd="url(#hw2-arrow-cyan)"
+        />
+      )}
+      <circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={2}
+        strokeDasharray={accent === 'dashed' ? '4 3' : undefined}
+      />
+      {accept && (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r - 4.5}
+          fill="none"
+          stroke={accent === 'default' ? '#10b981' : stroke}
+          strokeWidth={1.6}
+        />
+      )}
+      <text
+        x={cx}
+        y={cy + 4.5}
+        textAnchor="middle"
+        fontSize="12.5"
+        fontWeight="700"
+        fill="currentColor"
+        fontFamily="ui-monospace, Consolas, monospace"
+      >
+        {label}
+      </text>
+    </g>
+  );
+};
+
+const EdgeLabel: React.FC<{ x: number; y: number; text: string; color?: string }> = ({
+  x,
+  y,
+  text,
+  color,
+}) => (
+  <g>
+    <rect
+      x={x - Math.max(8, text.length * 4.6)}
+      y={y - 9}
+      width={Math.max(16, text.length * 9.2)}
+      height={16}
+      rx={4}
+      className="fill-white/95 dark:fill-slate-950/95"
+    />
+    <text
+      x={x}
+      y={y + 3}
+      textAnchor="middle"
+      fontSize="11.5"
+      fontWeight="700"
+      fill={color ?? '#38bdf8'}
+      fontFamily="ui-monospace, Consolas, monospace"
+    >
+      {text}
+    </text>
+  </g>
+);
+
+/** T1(4) 偶数个 0 的 DFA */
+export const T1EvenZeroGraph: React.FC = () => (
+  <SvgWrap
+    title="图 2-36 · T1(4) 状态转换图（接受含偶数个 0 的二进制串）"
+    subtitle="双圈 = 终态 · 箭头进入 = 初态"
+    viewBox="0 0 360 155"
+    maxWidth="400px"
+  >
+    {/* X 自环 1 */}
+    <path
+      d="M 105 70 C 90 22, 140 22, 125 70"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      markerEnd="url(#hw2-arrow)"
+    />
+    <EdgeLabel x={115} y={24} text="1" />
+
+    {/* Y 自环 1 */}
+    <path
+      d="M 245 70 C 230 22, 280 22, 265 70"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      markerEnd="url(#hw2-arrow)"
+    />
+    <EdgeLabel x={255} y={24} text="1" />
+
+    {/* X -> Y (0) */}
+    <path
+      d="M 134 80 Q 185 52 236 80"
+      fill="none"
+      stroke="#06b6d4"
+      strokeWidth={1.8}
+      markerEnd="url(#hw2-arrow-cyan)"
+    />
+    <EdgeLabel x={185} y={60} text="0" color="#06b6d4" />
+
+    {/* Y -> X (0) */}
+    <path
+      d="M 236 102 Q 185 130 134 102"
+      fill="none"
+      stroke="#10b981"
+      strokeWidth={1.8}
+      markerEnd="url(#hw2-arrow-emerald)"
+    />
+    <EdgeLabel x={185} y={124} text="0" color="#10b981" />
+
+    <StateNode cx={115} cy={90} label="X" start accept accent="emerald" />
+    <StateNode cx={255} cy={90} label="Y" />
+    <text x={115} y={136} textAnchor="middle" fontSize="10" className="fill-slate-500">
+      偶数个 0
+    </text>
+    <text x={255} y={136} textAnchor="middle" fontSize="10" className="fill-slate-500">
+      奇数个 0
+    </text>
+  </SvgWrap>
+);
+
+/** T1(10) DFA aa(a|b)* */
+export const T1DoubleAGraph: React.FC = () => (
+  <SvgWrap
+    title="T1(10) · DFA 状态转换图 → aa(a|b)*"
+    subtitle="必须先读两个 a 到 s2，之后 a/b 任意"
+    viewBox="0 0 380 120"
+    maxWidth="420px"
+  >
+    <line x1={100} y1={68} x2={176} y2={68} stroke="currentColor" strokeWidth={1.8} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={138} y={56} text="a" />
+
+    <line x1={216} y1={68} x2={288} y2={68} stroke="currentColor" strokeWidth={1.8} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={252} y={56} text="a" />
+
+    <path
+      d="M 298 48 C 282 8, 336 8, 320 48"
+      fill="none"
+      stroke="#10b981"
+      strokeWidth={1.8}
+      markerEnd="url(#hw2-arrow-emerald)"
+    />
+    <EdgeLabel x={309} y={16} text="a, b" color="#10b981" />
+
+    <StateNode cx={80} cy={68} label="s0" start />
+    <StateNode cx={196} cy={68} label="s1" />
+    <StateNode cx={309} cy={68} label="s2" accept accent="emerald" />
+  </SvgWrap>
+);
+
+/** T4 (ab)*a 与 a(ba)* 等价展开链 */
+export const T4EquivalenceGraph: React.FC = () => (
+  <SvgWrap
+    title="T4 · (ab)*a 与 a(ba)* 生成完全相同的奇数长度串"
+    subtitle="b 只能夹在两个 a 之间"
+    viewBox="0 0 540 126"
+    maxWidth="560px"
+  >
+    {/* Row 1: (ab)*a */}
+    <text x={14} y={38} fontSize="11.5" fontWeight="700" fill="#06b6d4" fontFamily="ui-monospace, Consolas, monospace">
+      (ab)*a
+    </text>
+    <rect x={80} y={20} width={54} height={28} rx={6} fill="rgba(6,182,212,0.14)" stroke="#06b6d4" strokeWidth={1.4} />
+    <text x={107} y={38} textAnchor="middle" fontSize="11" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">ε + a</text>
+    <text x={146} y={38} fontSize="11" className="fill-slate-400">→</text>
+    <rect x={160} y={20} width={72} height={28} rx={6} fill="rgba(6,182,212,0.14)" stroke="#06b6d4" strokeWidth={1.4} />
+    <text x={196} y={38} textAnchor="middle" fontSize="11" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">ab + a</text>
+    <text x={244} y={38} fontSize="11" className="fill-slate-400">→</text>
+    <rect x={258} y={20} width={92} height={28} rx={6} fill="rgba(6,182,212,0.14)" stroke="#06b6d4" strokeWidth={1.4} />
+    <text x={304} y={38} textAnchor="middle" fontSize="11" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">abab + a</text>
+
+    {/* Row 2: a(ba)* */}
+    <text x={14} y={96} fontSize="11.5" fontWeight="700" fill="#10b981" fontFamily="ui-monospace, Consolas, monospace">
+      a(ba)*
+    </text>
+    <rect x={80} y={78} width={54} height={28} rx={6} fill="rgba(16,185,129,0.14)" stroke="#10b981" strokeWidth={1.4} />
+    <text x={107} y={96} textAnchor="middle" fontSize="11" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">a + ε</text>
+    <text x={146} y={96} fontSize="11" className="fill-slate-400">→</text>
+    <rect x={160} y={78} width={72} height={28} rx={6} fill="rgba(16,185,129,0.14)" stroke="#10b981" strokeWidth={1.4} />
+    <text x={196} y={96} textAnchor="middle" fontSize="11" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">a + ba</text>
+    <text x={244} y={96} fontSize="11" className="fill-slate-400">→</text>
+    <rect x={258} y={78} width={92} height={28} rx={6} fill="rgba(16,185,129,0.14)" stroke="#10b981" strokeWidth={1.4} />
+    <text x={304} y={96} textAnchor="middle" fontSize="11" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">a + baba</text>
+
+    {/* Equal results column */}
+    <line x1={107} y1={48} x2={107} y2={78} stroke="#64748b" strokeDasharray="3 3" />
+    <line x1={196} y1={48} x2={196} y2={78} stroke="#64748b" strokeDasharray="3 3" />
+    <line x1={304} y1={48} x2={304} y2={78} stroke="#64748b" strokeDasharray="3 3" />
+    <EdgeLabel x={107} y={63} text="a" color="#f59e0b" />
+    <EdgeLabel x={196} y={63} text="aba" color="#f59e0b" />
+    <EdgeLabel x={304} y={63} text="ababa" color="#f59e0b" />
+
+    <rect x={374} y={32} width={152} height={60} rx={10} fill="rgba(245,158,11,0.12)" stroke="#f59e0b" strokeWidth={1.4} />
+    <text x={450} y={56} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f59e0b">
+      L((ab)*a) = L(a(ba)*)
+    </text>
+    <text x={450} y={76} textAnchor="middle" fontSize="10.5" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">
+      {'{ a, aba, ababa, … }'}
+    </text>
+  </SvgWrap>
+);
+
+/** T11 原图：NFA M（含子集法新增 X' / Y' 虚线节点） */
+export const T11NfaGraph: React.FC = () => (
+  <SvgWrap
+    title="图 2-37 · 习题 2.11 NFA M（虚线 X' / Y' 为子集法新增初终态）"
+    subtitle="原图边已对照官方第 2 章答案 PDF P16 核对"
+    viewBox="0 0 650 250"
+    maxWidth="660px"
+  >
+    {/* X' -ε-> X */}
+    <line x1={74} y1={115} x2={122} y2={115} stroke="#06b6d4" strokeWidth={1.6} strokeDasharray="4 3" markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={98} y={102} text="ε" color="#06b6d4" />
+
+    {/* X -a-> 1 */}
+    <line x1={162} y1={104} x2={220} y2={76} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={191} y={82} text="a" />
+
+    {/* X -b-> 2 */}
+    <line x1={162} y1={126} x2={222} y2={156} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={191} y={152} text="b" />
+
+    {/* 1 -a-> 2 */}
+    <line x1={242} y1={88} x2={242} y2={143} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={256} y={116} text="a" />
+
+    {/* 1 -a-> 3 */}
+    <line x1={262} y1={66} x2={342} y2={58} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={300} y={53} text="a" />
+
+    {/* 1 -b-> Y */}
+    <line x1={261} y1={74} x2={495} y2={112} stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={378} y={87} text="b" />
+
+    {/* 3 self-loop b */}
+    <path d="M 353 38 C 340 4, 386 4, 373 38" fill="none" stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={363} y={12} text="b" />
+
+    {/* 3 -ε-> Y */}
+    <path d="M 382 54 Q 455 56 501 100" fill="none" stroke="#f59e0b" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={448} y={61} text="ε" color="#f59e0b" />
+
+    {/* Y -a-> 3 */}
+    <path d="M 496 106 Q 430 88 380 65" fill="none" stroke="#06b6d4" strokeWidth={1.6} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={436} y={84} text="a" color="#06b6d4" />
+
+    {/* 2 -b-> 4 */}
+    <line x1={262} y1={164} x2={352} y2={164} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={307} y={154} text="b" />
+
+    {/* 4 -ε-> 2 */}
+    <path d="M 354 172 Q 308 192 260 172" fill="none" stroke="#f59e0b" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={307} y={189} text="ε" color="#f59e0b" />
+
+    {/* 4 self-loop a */}
+    <path d="M 364 184 C 352 218, 394 218, 382 184" fill="none" stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={373} y={214} text="a" />
+
+    {/* 4 -b-> Y */}
+    <line x1={392} y1={159} x2={495} y2={122} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={444} y={148} text="b" />
+
+    {/* Y -ε-> 2 */}
+    <path d="M 505 133 C 470 236, 300 242, 248 184" fill="none" stroke="#f59e0b" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={450} y={216} text="ε" color="#f59e0b" />
+
+    {/* Y -ε-> Y' */}
+    <line x1={536} y1={115} x2={578} y2={115} stroke="#10b981" strokeWidth={1.6} strokeDasharray="4 3" markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={556} y={102} text="ε" color="#10b981" />
+
+    {/* Nodes */}
+    <StateNode cx={54} cy={115} label="X'" accent="dashed" />
+    <StateNode cx={142} cy={115} label="X" start />
+    <StateNode cx={242} cy={68} label="1" />
+    <StateNode cx={242} cy={164} label="2" />
+    <StateNode cx={363} cy={56} label="3" />
+    <StateNode cx={373} cy={164} label="4" />
+    <StateNode cx={516} cy={115} label="Y" accept accent="emerald" />
+    <StateNode cx={600} cy={115} label="Y'" accept accent="dashed" />
+  </SvgWrap>
+);
+
+/** T11 答案图：等价 8 状态 DFA M' (S, A, B, C, D, E, F, G) */
+export const T11DfaGraph: React.FC = () => (
+  <SvgWrap
+    title="习题 2.11 答案 · 等价 8 状态 DFA M'（S 为初态，C / D / F / G 为终态）"
+    subtitle="双圈状态均为含 Y' 的终态子集 · 对照官方 P23 核对"
+    viewBox="0 0 620 270"
+    maxWidth="640px"
+  >
+    {/* S(90,135) -> A(200,82) [a] */}
+    <line x1={108} y1={126} x2={182} y2={91} stroke="#06b6d4" strokeWidth={1.7} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={144} y={99} text="a" color="#06b6d4" />
+    {/* S -> B(200,192) [b] */}
+    <line x1={108} y1={144} x2={182} y2={182} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={144} y={173} text="b" />
+
+    {/* A -> C(345,56) [a] */}
+    <line x1={219} y1={78} x2={324} y2={60} stroke="#06b6d4" strokeWidth={1.7} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={270} y={60} text="a" color="#06b6d4" />
+    {/* A -> D(345,134) [b] */}
+    <line x1={218} y1={91} x2={325} y2={128} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={270} y={120} text="b" />
+
+    {/* B -> E(345,212) [b] */}
+    <line x1={220} y1={194} x2={324} y2={210} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={272} y={214} text="b" />
+
+    {/* C self-loop a */}
+    <path d="M 335 37 C 322 4, 368 4, 355 37" fill="none" stroke="#06b6d4" strokeWidth={1.6} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={345} y={13} text="a" color="#06b6d4" />
+    {/* C -> F(505,82) [b] */}
+    <line x1={365} y1={60} x2={484} y2={78} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={425} y={60} text="b" />
+
+    {/* D -> C [a] */}
+    <line x1={345} y1={113} x2={345} y2={78} stroke="#06b6d4" strokeWidth={1.7} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={358} y={96} text="a" color="#06b6d4" />
+    {/* D -> E [b] */}
+    <line x1={345} y1={155} x2={345} y2={190} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={358} y={173} text="b" />
+
+    {/* E self-loop a */}
+    <path d="M 335 232 C 322 264, 368 264, 355 232" fill="none" stroke="#06b6d4" strokeWidth={1.6} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={345} y={258} text="a" color="#06b6d4" />
+    {/* E -> G(505,192) [b] */}
+    <line x1={365} y1={210} x2={484} y2={195} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={425} y={214} text="b" />
+
+    {/* F self-loop a,b */}
+    <path d="M 523 72 C 562 46, 574 106, 525 89" fill="none" stroke="#10b981" strokeWidth={1.7} markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={573} y={80} text="a, b" color="#10b981" />
+
+    {/* G -> F [a] */}
+    <line x1={505} y1={171} x2={505} y2={104} stroke="#06b6d4" strokeWidth={1.7} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={491} y={138} text="a" color="#06b6d4" />
+    {/* G self-loop b */}
+    <path d="M 524 185 C 562 162, 572 220, 524 201" fill="none" stroke="#10b981" strokeWidth={1.7} markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={570} y={193} text="b" color="#10b981" />
+
+    {/* Nodes */}
+    <StateNode cx={90} cy={135} label="S" start accent="cyan" />
+    <StateNode cx={200} cy={82} label="A" />
+    <StateNode cx={200} cy={192} label="B" />
+    <StateNode cx={345} cy={56} label="C" accept accent="emerald" />
+    <StateNode cx={345} cy={134} label="D" accept accent="emerald" />
+    <StateNode cx={345} cy={212} label="E" />
+    <StateNode cx={505} cy={82} label="F" accept accent="emerald" />
+    <StateNode cx={505} cy={192} label="G" accept accent="emerald" />
+
+    {/* Tiny subset legend */}
+    <text x={14} y={258} fontSize="10" className="fill-slate-500" fontFamily="ui-monospace, Consolas, monospace">
+      S={'{X\',X}'} A={'{1}'} B={'{2}'} C={'{2,3,Y,Y\'}'} D={'{2,Y,Y\'}'} E={'{2,4}'} F={'{2,3,4,Y,Y\'}'} G={'{2,4,Y,Y\'}'}
+    </text>
+  </SvgWrap>
+);
+
+/** T13(3) 反例图：只需 2 个状态即可接受 {x, y, z} */
+export const T13CounterExampleGraph: React.FC = () => (
+  <SvgWrap
+    title="T13(3) 反例 · 只需 2 个状态就能接受有限集 L={x, y, z}"
+    subtitle="打脸“状态数至少为 3+1=4”"
+    viewBox="0 0 340 120"
+    maxWidth="380px"
+  >
+    <path d="M 116 50 Q 170 22 224 50" fill="none" stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={170} y={32} text="x" />
+    <line x1={120} y1={62} x2={218} y2={62} stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={170} y={61} text="y" />
+    <path d="M 116 74 Q 170 102 224 74" fill="none" stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={170} y={92} text="z" />
+    <StateNode cx={100} cy={62} label="q0" start />
+    <StateNode cx={240} cy={62} label="q1" accept accent="emerald" />
+  </SvgWrap>
+);
+
+/** T14 DFA 00(0|1)* */
+export const T14DfaGraph: React.FC = () => (
+  <SvgWrap
+    title="T14 · DFA 五元组对应状态转换图（以两个 0 开始）"
+    subtitle="对应选项 B 图② · C ② 00(0|1)*"
+    viewBox="0 0 380 120"
+    maxWidth="420px"
+  >
+    <line x1={100} y1={68} x2={176} y2={68} stroke="currentColor" strokeWidth={1.8} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={138} y={56} text="0" />
+    <line x1={216} y1={68} x2={288} y2={68} stroke="currentColor" strokeWidth={1.8} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={252} y={56} text="0" />
+    <path
+      d="M 298 48 C 282 8, 336 8, 320 48"
+      fill="none"
+      stroke="#10b981"
+      strokeWidth={1.8}
+      markerEnd="url(#hw2-arrow-emerald)"
+    />
+    <EdgeLabel x={309} y={16} text="0, 1" color="#10b981" />
+    <StateNode cx={80} cy={68} label="q0" start />
+    <StateNode cx={196} cy={68} label="q1" />
+    <StateNode cx={309} cy={68} label="q2" accept accent="emerald" />
+  </SvgWrap>
+);

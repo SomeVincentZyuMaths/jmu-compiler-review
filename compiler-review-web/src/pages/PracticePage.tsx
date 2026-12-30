@@ -15,6 +15,15 @@ import {
 } from 'lucide-react';
 import type { AppRoute } from '../data/chapters';
 import { HOMEWORK_SETS, LAB_GUIDES } from '../data/practice';
+import {
+  T1DoubleAGraph,
+  T1EvenZeroGraph,
+  T4EquivalenceGraph,
+  T11DfaGraph,
+  T11NfaGraph,
+  T13CounterExampleGraph,
+  T14DfaGraph,
+} from '../components/diagrams/Hw2AutomataDiagrams';
 
 interface PracticePageProps {
   onNavigate: (r: AppRoute) => void;
@@ -292,6 +301,16 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                               <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800 sm:text-[13px] dark:text-slate-100">
                                 {p.fullPrompt}
                               </pre>
+                              {hw.id === 'hw2' && p.code === 'T1' && (
+                                <div className="mt-3">
+                                  <T1EvenZeroGraph />
+                                </div>
+                              )}
+                              {hw.id === 'hw2' && p.code === 'T11' && (
+                                <div className="mt-3">
+                                  <T11NfaGraph />
+                                </div>
+                              )}
                             </div>
 
                             {/* 解题思路（常显，不剧透答案） */}
@@ -385,6 +404,12 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                                       <span><strong>易错提醒：</strong>{renderInlineCode(p.pitfall)}</span>
                                     </div>
                                   )}
+
+                                  {hw.id === 'hw2' && p.code === 'T1' && <T1DoubleAGraph />}
+                                  {hw.id === 'hw2' && p.code === 'T4' && <T4EquivalenceGraph />}
+                                  {hw.id === 'hw2' && p.code === 'T11' && <T11DfaGraph />}
+                                  {hw.id === 'hw2' && p.code === 'T13' && <T13CounterExampleGraph />}
+                                  {hw.id === 'hw2' && p.code === 'T14' && <T14DfaGraph />}
                                 </div>
                               </div>
                             </div>
