@@ -312,11 +312,81 @@ export const T4EquivalenceGraph: React.FC = () => (
   </SvgWrap>
 );
 
-/** T11 原图：NFA M（含子集法新增 X' / Y' 虚线节点） */
+/** T11 纯净原题图：图 2-37 习题 2.11 的 NFA M（无 X' / Y'，严格对照官方 PDF P15） */
+export const T11OriginalNfaGraph: React.FC = () => (
+  <SvgWrap
+    title="图 2-37 · 原题 NFA M（X 为初态，Y 为终态）"
+    subtitle="纯净原图（不含答题时新增的 X' / Y'），已对照官方第 2 章答案 PDF P15 核对"
+    viewBox="0 0 540 246"
+    maxWidth="600px"
+  >
+    {/* X -a-> 1 */}
+    <line x1={102} y1={104} x2={160} y2={76} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={131} y={82} text="a" />
+
+    {/* X -b-> 2 */}
+    <line x1={102} y1={126} x2={162} y2={156} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={131} y={152} text="b" />
+
+    {/* 1 -a-> 2 */}
+    <line x1={182} y1={88} x2={182} y2={143} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={196} y={116} text="a" />
+
+    {/* 1 -a-> 3 */}
+    <line x1={202} y1={66} x2={282} y2={58} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={240} y={53} text="a" />
+
+    {/* 1 -b-> Y */}
+    <line x1={201} y1={74} x2={435} y2={112} stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={318} y={87} text="b" />
+
+    {/* 3 self-loop b */}
+    <path d="M 293 38 C 280 4, 326 4, 313 38" fill="none" stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={303} y={12} text="b" />
+
+    {/* 3 -ε-> Y */}
+    <path d="M 322 54 Q 395 56 441 100" fill="none" stroke="#f59e0b" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={388} y={61} text="ε" color="#f59e0b" />
+
+    {/* Y -a-> 3 */}
+    <path d="M 436 106 Q 370 88 320 65" fill="none" stroke="#06b6d4" strokeWidth={1.6} markerEnd="url(#hw2-arrow-cyan)" />
+    <EdgeLabel x={376} y={84} text="a" color="#06b6d4" />
+
+    {/* 2 -b-> 4 */}
+    <line x1={202} y1={164} x2={292} y2={164} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={247} y={154} text="b" />
+
+    {/* 4 -ε-> 2 */}
+    <path d="M 294 172 Q 248 192 200 172" fill="none" stroke="#f59e0b" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={247} y={189} text="ε" color="#f59e0b" />
+
+    {/* 4 self-loop a */}
+    <path d="M 304 184 C 292 218, 334 218, 322 184" fill="none" stroke="currentColor" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={313} y={214} text="a" />
+
+    {/* 4 -b-> Y */}
+    <line x1={332} y1={159} x2={435} y2={122} stroke="currentColor" strokeWidth={1.7} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={384} y={148} text="b" />
+
+    {/* Y -ε-> 2 */}
+    <path d="M 445 133 C 410 236, 240 242, 188 184" fill="none" stroke="#f59e0b" strokeWidth={1.6} markerEnd="url(#hw2-arrow)" />
+    <EdgeLabel x={390} y={216} text="ε" color="#f59e0b" />
+
+    {/* Nodes */}
+    <StateNode cx={82} cy={115} label="X" start />
+    <StateNode cx={182} cy={68} label="1" />
+    <StateNode cx={182} cy={164} label="2" />
+    <StateNode cx={303} cy={56} label="3" />
+    <StateNode cx={313} cy={164} label="4" />
+    <StateNode cx={456} cy={115} label="Y" accept accent="emerald" />
+  </SvgWrap>
+);
+
+/** T11 答题第 (1) 步增广图：NFA M（子集法新增虚线 X' / Y' 初终态） */
 export const T11NfaGraph: React.FC = () => (
   <SvgWrap
-    title="图 2-37 · 习题 2.11 NFA M（虚线 X' / Y' 为子集法新增初终态）"
-    subtitle="原图边已对照官方第 2 章答案 PDF P16 核对"
+    title="第 1 步 · 增广 NFA M（新增虚线初态 X' 与终态 Y'）"
+    subtitle="子集法标准预处理：X' 经 ε 指向 X，Y 经 ε 指向 Y' · 对照官方答案 PDF P16 核对"
     viewBox="0 0 650 250"
     maxWidth="660px"
   >

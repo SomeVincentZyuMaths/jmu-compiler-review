@@ -24,6 +24,7 @@ import {
   T4EquivalenceGraph,
   T11DfaGraph,
   T11NfaGraph,
+  T11OriginalNfaGraph,
   T13CounterExampleGraph,
   T14DfaGraph,
 } from '../components/diagrams/Hw2AutomataDiagrams';
@@ -56,6 +57,8 @@ function renderDiagram(key?: DiagramKey): React.ReactNode {
       return <T1DoubleAGraph />;
     case 't4-equiv':
       return <T4EquivalenceGraph />;
+    case 't11-nfa-raw':
+      return <T11OriginalNfaGraph />;
     case 't11-nfa':
       return <T11NfaGraph />;
     case 't11-dfa':
@@ -647,6 +650,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                                     </div>
                                   )}
 
+                                  {p.answerPrepDiagram && renderDiagram(p.answerPrepDiagram)}
                                   {p.answerDiagram && renderDiagram(p.answerDiagram)}
                                 </div>
                               </div>

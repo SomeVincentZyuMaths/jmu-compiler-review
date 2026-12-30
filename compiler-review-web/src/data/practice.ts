@@ -4,6 +4,7 @@ export type DiagramKey =
   | 't1-chomsky'
   | 't1-double-a'
   | 't4-equiv'
+  | 't11-nfa-raw'
   | 't11-nfa'
   | 't11-dfa'
   | 't13-counter'
@@ -23,6 +24,8 @@ export interface HwProblem {
   /** 以下为参考答案区（默认隐藏，点击按钮才展开） */
   answer: string;
   explain?: string;
+  /** 参考答案区前置图（如解题第 1 步预处理图，点击展开后可见） */
+  answerPrepDiagram?: DiagramKey;
   /** 参考答案区展示的图（点击展开后可见） */
   answerDiagram?: DiagramKey;
   codeBlock?: {
@@ -480,7 +483,7 @@ A．(a|b)*    B．aa(a|b)*    C．(a|b)*aa    D．a(a|b)*a`,
         type: '算法计算（重头戏）',
         title: '子集法 NFA M → 等价 DFA M\'',
         fullPrompt: '11、将图 2-37 所示的非确定有限自动机 (NFA M) 变换成等价的确定有限自动机 (DFA M\')。其中，X 为初态，Y 为终态。',
-        promptDiagram: 't11-nfa',
+        promptDiagram: 't11-nfa-raw',
         hints: [
           '第 1 步先加唯一新初态 `X\'`（经 ε 到 `X`）和新终态 `Y\'`（`Y` 经 ε 到 `Y\'`）。',
           '第 2 步从 `ε-Closure(X\')` 开始列 3 列表（状态集 `I` / `Ia` / `Ib`）。',
@@ -489,6 +492,7 @@ A．(a|b)*    B．aa(a|b)*    C．(a|b)*aa    D．a(a|b)*a`,
         ],
         answer:
           '收敛后得到 8 个状态集合（S–G，双圈终态含 Y\'）：\n• S={X\',X}（初态），a→A({1}), b→B({2})\n• A={1}，a→C({2,3,Y,Y\'}), b→D({2,Y,Y\'})\n• B={2}，a→∅, b→E({2,4})\n• C={2,3,Y,Y\'}（终态），a→C, b→F({2,3,4,Y,Y\'})\n• D={2,Y,Y\'}（终态），a→C, b→E\n• E={2,4}，a→E, b→G({2,4,Y,Y\'})\n• F={2,3,4,Y,Y\'}（终态），a→F, b→F\n• G={2,4,Y,Y\'}（终态），a→F, b→G',
+        answerPrepDiagram: 't11-nfa',
         answerDiagram: 't11-dfa',
         pitfall: '算 `move(I, a)` 后别漏 `ε-Closure`，且所有含 `Y\'` 的集合都必须标为终态！',
       },
