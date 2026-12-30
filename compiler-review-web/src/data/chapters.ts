@@ -78,14 +78,14 @@ export const CHAPTERS: ChapterMeta[] = [
         keywords: ['等价转换', '不生成目标程序', '完整扫描一次', '源语言无关', '目标机无关'],
         novice: '翻译程序是“总家族”，里面有编译（整本翻完）、解释（一句句翻）、汇编（汇编→机器码）。“遍”就是把全文从头扫到尾一遍。',
         oneLiner: '编译产目标代码、解释边译边执行不产目标代码、遍=扫描一遍、前端靠源语言、后端靠目标机。',
-        answer: `① 翻译程序：把源语言程序转换为等价的目标语言程序的程序（含编译、汇编、解释程序）。
-② 编译程序：将高级语言源程序完整翻译成等价的机器语言/汇编语言目标程序。
-③ 解释程序：对源程序边解释边执行，不生成完整的目标程序。
-④ 源程序：用高级语言编写的待翻译程序。
-⑤ 目标程序：编译程序输出的汇编语言或机器语言程序。
-⑥ 遍（Pass）：对源程序或中间表示从头到尾完整扫描并加工处理一次（分多遍是为了利用有限内存、使结构更清晰，但会降低编译速度）。
-⑦ 前端：依赖源语言、与目标机无关（词法、语法、语义、中间代码生成、部分优化）。
-⑧ 后端：依赖目标机、与源语言无关（代码优化、目标代码生成）。`,
+        answer: `① 翻译程序（Translator）：把源语言（Source Language）程序转换为等价的目标语言（Target Language）程序的程序（含编译 Compiler、汇编 Assembler、解释程序 Interpreter）。
+② 编译程序（Compiler）：将高级语言（High-level Language）源程序完整翻译成等价的机器语言（Machine Language）/ 汇编语言（Assembly Language）目标程序。
+③ 解释程序（Interpreter）：对源程序边解释边执行，不生成完整的目标程序。
+④ 源程序（Source Program）：用高级语言编写的待翻译程序。
+⑤ 目标程序（Target Program / Object Program）：编译程序输出的汇编语言或机器语言程序。
+⑥ 遍（Pass）：对源程序或中间表示（Intermediate Representation, IR）从头到尾完整扫描并加工处理一次（分多遍是为了利用有限内存、使结构更清晰，但会降低编译速度）。
+⑦ 前端（Front-End）：依赖源语言、与目标机无关（词法 Lexical、语法 Syntax、语义 Semantic、中间代码生成 Intermediate Code Generation、部分优化 Optimization）。
+⑧ 后端（Back-End）：依赖目标机、与源语言无关（代码优化 Code Optimization、目标代码生成 Target Code Generation）。`,
         pitfall: '经典选择题：“编译程序绝大多数时间花在什么上？”——答案是表格管理（符号表查找与登记）！',
       },
       {
