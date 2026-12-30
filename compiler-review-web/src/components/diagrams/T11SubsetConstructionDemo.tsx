@@ -483,6 +483,52 @@ export const T11SubsetConstructionDemo: React.FC = () => {
         </div>
       </div>
 
+      {/* How S, A..G are partitioned & named */}
+      <div className="space-y-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/5 p-2.5 text-[10.5px] leading-relaxed">
+        <p className="font-bold text-cyan-800 dark:text-cyan-300">
+          ④ <code>S, A, B, C, D, E, F, G</code> 是怎么划分出来的？
+        </p>
+        <p className="text-slate-700 dark:text-slate-300">
+          它<strong>不是</strong>提前按某种公式硬切的，而是像 BFS 队列一样<strong>按“首次发现新集合的顺序”临时领名字</strong>：起点叫 <code>S</code>（Start），之后每算出一个<strong>没见过且非空 <code>∅</code></strong> 的集合就顺手叫 <code>A → B → C → …</code>；已出现过的集合直接复用旧名；空集 <code>∅</code> 不起名。考试里改叫 <code>q0..q7</code> 或 <code>I0..I7</code> 也完全等价，只要集合元素和转移边同构就满分！
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">诞生顺序（点击直达该步）：</span>
+          {TABLE_ROWS.map((row) => {
+            const origin =
+              row.key === 'S'
+                ? '起点'
+                : row.key === 'A'
+                  ? 'S·a'
+                  : row.key === 'B'
+                    ? 'S·b'
+                    : row.key === 'C'
+                      ? 'A·a'
+                      : row.key === 'D'
+                        ? 'A·b'
+                        : row.key === 'E'
+                          ? 'B·b'
+                          : row.key === 'F'
+                            ? 'C·b'
+                            : 'E·b';
+            return (
+              <button
+                key={row.key}
+                type="button"
+                onClick={() => jumpTo(row.iStep)}
+                className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] transition hover:border-cyan-500 hover:bg-cyan-500/15 ${
+                  stepIdx === row.iStep
+                    ? 'border-cyan-500 bg-cyan-500/20 font-bold text-cyan-800 dark:text-cyan-200'
+                    : 'border-slate-300/80 bg-white/70 text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200'
+                }`}
+              >
+                <span>{row.key}</span>
+                <span className="text-[9px] text-slate-500 dark:text-slate-400">({origin})</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Header + Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
