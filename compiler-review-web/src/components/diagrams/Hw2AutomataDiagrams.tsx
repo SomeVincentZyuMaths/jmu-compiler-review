@@ -517,29 +517,29 @@ export const T1DfaVsPdaGraph: React.FC = () => (
   <SvgWrap
     title="T1(6) 必记对比 · 为什么 DFA 适用于「C. 词法分析」，搞不定「B. 语法分析」？"
     subtitle="DFA 没有栈，记不住任意深度的括号/块嵌套！"
-    viewBox="0 0 640 190"
+    viewBox="0 0 640 206"
     maxWidth="660px"
   >
     {/* Left box: DFA for Lexing */}
-    <rect x={12} y={14} width={296} height={162} rx={12} fill="rgba(16,185,129,0.08)" stroke="#10b981" strokeWidth={1.5} />
+    <rect x={12} y={14} width={296} height={178} rx={12} fill="rgba(16,185,129,0.08)" stroke="#10b981" strokeWidth={1.5} />
     <text x={28} y={36} fontSize="11.5" fontWeight="700" fill="#10b981">
       ✓ 词法分析（C）→ DFA 完美胜任
     </text>
     <text x={28} y={53} fontSize="10" className="fill-slate-500">
       例：标识符 [a-zA-Z_][a-zA-Z_0-9]*（如 count1）
     </text>
-    <line x1={82} y1={108} x2={176} y2={108} stroke="#10b981" strokeWidth={1.8} markerEnd="url(#hw2-arrow-emerald)" />
-    <EdgeLabel x={129} y={96} text="字母/_" color="#10b981" />
-    <path d="M 188 88 C 174 52, 222 52, 208 88" fill="none" stroke="#10b981" strokeWidth={1.8} markerEnd="url(#hw2-arrow-emerald)" />
-    <EdgeLabel x={198} y={62} text="字母/数字/_" color="#10b981" />
-    <StateNode cx={64} cy={108} label="s0" r={18} start />
-    <StateNode cx={198} cy={108} label="s1" r={18} accept accent="emerald" />
-    <text x={160} y={156} textAnchor="middle" fontSize="10.5" fill="currentColor">
+    <line x1={82} y1={124} x2={176} y2={124} stroke="#10b981" strokeWidth={1.8} markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={129} y={112} text="字母/_" color="#10b981" />
+    <path d="M 188 104 C 174 68, 222 68, 208 104" fill="none" stroke="#10b981" strokeWidth={1.8} markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={198} y={78} text="字母/数字/_" color="#10b981" />
+    <StateNode cx={64} cy={124} label="s0" r={18} start />
+    <StateNode cx={198} cy={124} label="s1" r={18} accept accent="emerald" />
+    <text x={160} y={172} textAnchor="middle" fontSize="10.5" fill="currentColor">
       只需 2 个固定状态，不需要数“前面有几个字符”
     </text>
 
     {/* Right box: Syntax Analysis needs PDA (Stack) */}
-    <rect x={332} y={14} width={296} height={162} rx={12} fill="rgba(244,63,94,0.08)" stroke="#f43f5e" strokeWidth={1.5} />
+    <rect x={332} y={14} width={296} height={178} rx={12} fill="rgba(244,63,94,0.08)" stroke="#f43f5e" strokeWidth={1.5} />
     <text x={348} y={36} fontSize="11.5" fontWeight="700" fill="#f43f5e">
       ✗ 语法分析（B）→ DFA 搞不定，需 PDA(+栈)
     </text>
