@@ -449,6 +449,40 @@ export const T11SubsetConstructionDemo: React.FC = () => {
         }
       `}</style>
 
+      {/* Beginner Concept Explainer Cards */}
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-2.5 text-[10.5px] leading-relaxed">
+          <p className="font-bold text-rose-700 dark:text-rose-300">
+            ① <code className="font-mono">move(I, ch)</code> 是什么？
+          </p>
+          <p className="mt-1 text-slate-700 dark:text-slate-300">
+            从集合 <code>I</code> 的每个节点出发，<strong>只准走标着真实字符 ch 的边（恰好 1 步）</strong>，<strong>不走 ε 边</strong>，所有终点去重合并。
+          </p>
+          <p className="mt-1 rounded bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] text-rose-700 dark:text-rose-200">
+            例 G·b：2→4, 4→Y ⇒ {'{4, Y}'}
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 text-[10.5px] leading-relaxed">
+          <p className="font-bold text-amber-800 dark:text-amber-300">
+            ② <code className="font-mono">ε-Closure(J)</code> 是什么？
+          </p>
+          <p className="mt-1 text-slate-700 dark:text-slate-300">
+            <strong>Closure = 闭包（顺藤摸瓜全包进来）</strong>。先保留 <code>J</code> 自己，再不吃字符沿所有 <strong>ε 箭头免费滑到底</strong>，直到没有新节点。
+          </p>
+          <p className="mt-1 rounded bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-800 dark:text-amber-200">
+            例 {'{4,Y}'}→2,Y' ⇒ {'{2,4,Y,Y\'}'}
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 text-[10.5px] leading-relaxed">
+          <p className="font-bold text-emerald-700 dark:text-emerald-300">③ 上方参考答案怎么读？</p>
+          <p className="mt-1 text-slate-700 dark:text-slate-300">
+            <code>S..G</code> 是给大集合起的<strong>短代号</strong>；<code>a→A({'{1}'})</code> 表示读 <code>a</code> 后跳到 <code>{'{1}'}</code>（即 <code>A</code>）；<code>a→∅</code> 是死路（不画边）；含 <code>Y'</code> 就标<strong>终态（双圈）</strong>。
+          </p>
+        </div>
+      </div>
+
       {/* Header + Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
