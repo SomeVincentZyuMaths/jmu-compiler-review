@@ -23,20 +23,28 @@ interface PracticePageProps {
 type TabKey = 'homework' | 'labs';
 
 function renderInlineCode(text: string): React.ReactNode {
-  const parts = text.split(/(`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   if (parts.length === 1) return text;
-  return parts.map((part, idx) =>
-    part.startsWith('`') && part.endsWith('`') && part.length >= 2 ? (
-      <code
-        key={idx}
-        className="mx-0.5 rounded bg-slate-200/80 px-1 py-0.5 font-mono text-[0.9em] text-indigo-800 dark:bg-slate-800/90 dark:text-indigo-200"
-      >
-        {part.slice(1, -1)}
-      </code>
-    ) : (
-      part
-    ),
-  );
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+      return (
+        <strong key={idx} className="font-bold">
+          {renderInlineCode(part.slice(2, -2))}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+      return (
+        <code
+          key={idx}
+          className="mx-0.5 rounded bg-slate-200/80 px-1 py-0.5 font-mono text-[0.9em] text-indigo-800 dark:bg-slate-800/90 dark:text-indigo-200"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
+  });
 }
 
 export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
