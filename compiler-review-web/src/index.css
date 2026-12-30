@@ -3,12 +3,28 @@
 
 @layer base {
   html {
+    font-size: 16.5px;
     scroll-behavior: smooth;
     font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: 18.5px;
+    }
   }
   code, pre {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Cascadia Code", monospace;
   }
+}
+
+/* 同步放大少量硬编码 px 的小号标签/表格文字，保持全站比例协调 */
+.text-\[10px\] {
+  font-size: 0.72rem !important;
+  line-height: 1.4;
+}
+.text-\[11px\] {
+  font-size: 0.79rem !important;
+  line-height: 1.45;
 }
 
 /* 背诵遮罩 */
