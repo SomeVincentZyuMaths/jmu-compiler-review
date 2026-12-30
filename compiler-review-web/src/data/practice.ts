@@ -135,6 +135,19 @@ A．汇编程序的翻译    B．高级语言程序的解释执行    C．机器
         ],
         answer:
           '① 翻译程序（Translator）：把一种语言（源语言 Source Language）程序转换为另一种语言（目标语言 Target Language）等价程序的程序（含编译 Compiler、汇编 Assembler、解释程序 Interpreter）。\n② 编译程序（Compiler）：将高级语言（High-level Language）源程序完整翻译成机器语言（Machine Language）/ 汇编语言（Assembly Language）目标程序。\n③ 解释程序（Interpreter）：对源程序边解释边执行，不生成完整目标程序。\n④ 源程序（Source Program）：用高级语言写的待翻译程序。\n⑤ 目标程序（Target Program / Object Program）：编译程序输出的机器语言或汇编语言程序。\n⑥ 遍（Pass）：对源程序 / 中间表示（Intermediate Representation, IR）完整扫描处理一次。\n⑦ 前端（Front-End）：主要依赖源语言、与目标机无关（词法 Lexical、语法 Syntax、语义 Semantic、中间代码生成 Intermediate Code Generation、部分优化 Optimization）。\n⑧ 后端（Back-End）：依赖目标机、与源语言无关（代码优化 Code Optimization、目标代码生成 Target Code Generation）。',
+        table: {
+          headers: ['术语', '知名开源项目举例（语言不限）', '一句话对应'],
+          rows: [
+            ['翻译程序 / 转译器 (Translator / Transpiler)', '`microsoft/TypeScript`、`babel/babel`、`swc-project/swc`', '把 TS / 新版 JS 等价转译为旧版或纯 JS，广义上的语言翻译'],
+            ['编译程序 (Compiler)', '`llvm/llvm-project` (Clang)、`gcc-mirror/gcc`、`rust-lang/rust`、`golang/go`、`ziglang/zig`', '提前把高级语言完整编译为原生可执行程序（AOT）'],
+            ['汇编程序 (Assembler)', '`netwide-assembler/nasm`、GNU `as` (binutils)、LLVM `MC`', '把汇编助记符翻译成 `.o/.obj` 机器码目标文件'],
+            ['解释程序 (Interpreter)', '`python/cpython`、`lua/lua`、`ruby/ruby`、`bellard/quickjs`', '先转轻量字节码再由 VM 主循环逐条解释执行'],
+            ['混合 / 双模 (AOT + JIT)', '`dart-lang/sdk`、`v8/v8`、`openjdk/jdk` (HotSpot)、`oracle/graal`、`pypy/pypy`', '同时结合解释、JIT 运行时编译与 AOT 静态编译'],
+            ['遍 (Pass)', 'LLVM `PassManager` (`opt`)、GCC `GIMPLE/RTL`、Go `internal/ssa/compile.go`', '对 IR 完整扫描做一次分析或变换（如死代码消除/常量折叠）'],
+            ['前端 (Front-End)', 'Clang、`dotnet/roslyn` (C#)、`JetBrains/kotlin` (K2 FIR)、`oxc-project/oxc` (JS/TS)', '负责词法/语法/语义分析，产出 AST 或高层 IR'],
+            ['后端 (Back-End)', 'LLVM CodeGen (`Target/X86`/`AArch64`/`RISCV`)、`bytecodealliance/wasmtime` (Cranelift)', '把中层 IR 优化并生成目标 CPU / Wasm 机器码'],
+          ],
+        },
       },
       {
         code: 'T5',
