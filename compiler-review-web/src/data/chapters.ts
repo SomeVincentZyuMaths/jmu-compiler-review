@@ -115,14 +115,14 @@ export const CHAPTERS: ChapterMeta[] = [
         keywords: ['词法/语法/语义', '中间代码/优化/目标代码', '表格管理', '错误处理'],
         novice: '记成“6 个流水线工人 + 2 个全程后勤”（符号表管家 + 报错员）。',
         oneLiner: '6 阶段分析/生成器 + 表格管理程序 + 错误处理程序。',
-        answer: `① 词法分析器：输入字符流，切分并识别单词符号（Token：关键字、标识符、常数、界符等）。
-② 语法分析器：接收单词流，分析语法结构、构造语法树并检查语法错误。
-③ 语义分析器：进行静态语义检查（如类型检查、未声明引用等）。
-④ 中间代码生成器：生成与机器无关的中间代码（如四元式、逆波兰式）。
-⑤ 代码优化器：对中间代码做等价变换，提高时空效率。
-⑥ 目标代码生成器：将中间代码翻译成目标机器指令（汇编/机器码）。
-⑦ 表格管理程序：记录标识符的名字、类型、地址等信息，供各阶段频繁查询修改。
-⑧ 错误处理程序：在各阶段发现错误后报告位置、类型并尽量恢复继续编译。`,
+        answer: `① 词法分析器（Lexical Analyzer / Lexer / Scanner）：输入字符流（Character Stream），切分并识别单词符号（Token：关键字 Keyword、标识符 Identifier、常数 Constant/Literal、界符 Delimiter 等）。
+② 语法分析器（Syntax Analyzer / Parser）：接收单词流（Token Stream），分析语法结构、构造语法树（Syntax Tree / Parse Tree）并检查语法错误（Syntax Error）。
+③ 语义分析器（Semantic Analyzer）：进行静态语义检查（Static Semantic Analysis，如类型检查 Type Checking、未声明引用 Undeclared Reference 等）。
+④ 中间代码生成器（Intermediate Code Generator）：生成与机器无关的中间代码 / 中间表示（Intermediate Code / Intermediate Representation, IR，如四元式 Quadruple、逆波兰式 Reverse Polish Notation / RPN）。
+⑤ 代码优化器（Code Optimizer）：对中间代码做等价变换（Equivalent Transformation），提高时空效率（Time & Space Efficiency）。
+⑥ 目标代码生成器（Target Code Generator / Codegen）：将中间代码翻译成目标机器指令（Target Machine Instructions，如汇编代码 Assembly Code / 机器码 Machine Code）。
+⑦ 表格管理程序（Symbol Table Manager / Table Management）：管理符号表（Symbol Table），记录标识符（Identifier）的名字（Name）、类型（Type）、地址（Address / Offset）等信息，供各阶段频繁查询修改。
+⑧ 错误处理程序（Error Handler）：在各阶段发现错误后报告位置（Location）、类型（Error Type）并尽量恢复（Error Recovery）以继续编译。`,
       },
     ],
     bullets: [
