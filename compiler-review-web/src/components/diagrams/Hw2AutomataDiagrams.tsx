@@ -511,3 +511,58 @@ export const T14DfaGraph: React.FC = () => (
     <StateNode cx={309} cy={68} label="q2" accept accent="emerald" />
   </SvgWrap>
 );
+
+/** T1(6) 为什么 DFA 适用于词法分析（C），而不适用于语法分析（B）？ */
+export const T1DfaVsPdaGraph: React.FC = () => (
+  <SvgWrap
+    title="T1(6) 必记对比 · 为什么 DFA 适用于「C. 词法分析」，搞不定「B. 语法分析」？"
+    subtitle="DFA 没有栈，记不住任意深度的括号/块嵌套！"
+    viewBox="0 0 640 190"
+    maxWidth="660px"
+  >
+    {/* Left box: DFA for Lexing */}
+    <rect x={12} y={14} width={296} height={162} rx={12} fill="rgba(16,185,129,0.08)" stroke="#10b981" strokeWidth={1.5} />
+    <text x={28} y={36} fontSize="11.5" fontWeight="700" fill="#10b981">
+      ✓ 词法分析（C）→ DFA 完美胜任
+    </text>
+    <text x={28} y={53} fontSize="10" className="fill-slate-500">
+      例：标识符 [a-zA-Z_][a-zA-Z_0-9]*（如 count1）
+    </text>
+    <line x1={82} y1={108} x2={176} y2={108} stroke="#10b981" strokeWidth={1.8} markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={129} y={96} text="字母/_" color="#10b981" />
+    <path d="M 188 88 C 174 52, 222 52, 208 88" fill="none" stroke="#10b981" strokeWidth={1.8} markerEnd="url(#hw2-arrow-emerald)" />
+    <EdgeLabel x={198} y={62} text="字母/数字/_" color="#10b981" />
+    <StateNode cx={64} cy={108} label="s0" r={18} start />
+    <StateNode cx={198} cy={108} label="s1" r={18} accept accent="emerald" />
+    <text x={160} y={156} textAnchor="middle" fontSize="10.5" fill="currentColor">
+      只需 2 个固定状态，不需要数“前面有几个字符”
+    </text>
+
+    {/* Right box: Syntax Analysis needs PDA (Stack) */}
+    <rect x={332} y={14} width={296} height={162} rx={12} fill="rgba(244,63,94,0.08)" stroke="#f43f5e" strokeWidth={1.5} />
+    <text x={348} y={36} fontSize="11.5" fontWeight="700" fill="#f43f5e">
+      ✗ 语法分析（B）→ DFA 搞不定，需 PDA(+栈)
+    </text>
+    <text x={348} y={53} fontSize="10" className="fill-slate-500">
+      例：合法括号嵌套 ((())) 或 if {'{ if { ... } }'}
+    </text>
+
+    {/* DFA failure mini line */}
+    <text x={350} y={84} fontSize="10.5" fontWeight="700" fill="#f43f5e">DFA 有限状态：</text>
+    <text x={350} y={101} fontSize="10" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">
+      {'( → 1个  (( → 2个  ((( → 3个 … N个？爆！'}
+    </text>
+
+    {/* PDA with stack */}
+    <text x={350} y={128} fontSize="10.5" fontWeight="700" fill="#06b6d4">PDA / CFG（加一个栈）：</text>
+    <rect x={352} y={136} width={104} height={24} rx={5} fill="rgba(6,182,212,0.14)" stroke="#06b6d4" strokeWidth={1.3} />
+    <text x={404} y={152} textAnchor="middle" fontSize="10" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">
+      遇 '(' → push
+    </text>
+    <text x={468} y={152} textAnchor="middle" fontSize="11" className="fill-slate-400">⇄</text>
+    <rect x={480} y={136} width={104} height={24} rx={5} fill="rgba(16,185,129,0.14)" stroke="#10b981" strokeWidth={1.3} />
+    <text x={532} y={152} textAnchor="middle" fontSize="10" fill="currentColor" fontFamily="ui-monospace, Consolas, monospace">
+      遇 ')' → pop
+    </text>
+  </SvgWrap>
+);

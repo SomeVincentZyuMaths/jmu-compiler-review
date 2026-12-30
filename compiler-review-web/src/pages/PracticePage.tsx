@@ -17,6 +17,7 @@ import type { AppRoute } from '../data/chapters';
 import { HOMEWORK_SETS, LAB_GUIDES } from '../data/practice';
 import {
   T1DoubleAGraph,
+  T1DfaVsPdaGraph,
   T1EvenZeroGraph,
   T4EquivalenceGraph,
   T11DfaGraph,
@@ -405,7 +406,12 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                                     </div>
                                   )}
 
-                                  {hw.id === 'hw2' && p.code === 'T1' && <T1DoubleAGraph />}
+                                  {hw.id === 'hw2' && p.code === 'T1' && (
+                                    <div className="space-y-3">
+                                      <T1DfaVsPdaGraph />
+                                      <T1DoubleAGraph />
+                                    </div>
+                                  )}
                                   {hw.id === 'hw2' && p.code === 'T4' && <T4EquivalenceGraph />}
                                   {hw.id === 'hw2' && p.code === 'T11' && <T11DfaGraph />}
                                   {hw.id === 'hw2' && p.code === 'T13' && <T13CounterExampleGraph />}
