@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -11,10 +11,11 @@ import {
   FileCode2,
   FlaskConical,
   Lightbulb,
+  RotateCcw,
   Search,
 } from 'lucide-react';
 import type { AppRoute } from '../data/chapters';
-import { HOMEWORK_SETS, LAB_GUIDES } from '../data/practice';
+import { HOMEWORK_SETS, LAB_GUIDES, type DiagramKey, type HwProblem } from '../data/practice';
 import {
   T1DoubleAGraph,
   T1DfaVsPdaGraph,
@@ -31,6 +32,39 @@ interface PracticePageProps {
 }
 
 type TabKey = 'homework' | 'labs';
+
+const QUIZ_STORAGE_KEY = 'compiler-practice-quiz-v1';
+
+interface ParsedQuiz {
+  kind: 'choice' | 'judge';
+  stem: string;
+  options: { label: string; text: string }[];
+  answerIndex: number;
+  answerLetter: string;
+}
+
+function renderDiagram(key?: DiagramKey): React.ReactNode {
+  switch (key) {
+    case 't1-even-zero':
+      return <T1EvenZeroGraph />;
+    case 't1-dfa-vs-pda':
+      return <T1DfaVsPdaGraph />;
+    case 't1-double-a':
+      return <T1DoubleAGraph />;
+    case 't4-equiv':
+      return <T4EquivalenceGraph />;
+    case 't11-nfa':
+      return <T11NfaGraph />;
+    case 't11-dfa':
+      return <T11DfaGraph />;
+    case 't13-counter':
+      return <T13CounterExampleGraph />;
+    case 't14-dfa':
+      return <T14DfaGraph />;
+    default:
+      return null;
+  }
+}
 
 function renderInlineCode(text: string): React.ReactNode {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -57,14 +91,112 @@ function renderInlineCode(text: string): React.ReactNode {
   });
 }
 
+function parseInteractiveQuiz(p: HwProblem): ParsedQuiz | null {
+  if (p.type === '判断题') {
+    const isTrue = p.answer.trim().startsWith('√');
+    const isFalse = p.answer.trim().startsWith('×');
+    if (!isTrue && !isFalse) return null;
+    return {
+      kind: 'judge',
+      stem: p.fullPrompt.trim(),
+      options: [
+        { label: '√', text: '√ 正确' },
+        { label: '×', text: '× 错误' },
+      ],
+      answerIndex: isTrue ? 0 : 1,
+      answerLetter: isTrue ? '√' : '×',
+    };
+  }
+
+  if (p.type === '单选题') {
+    const ans = p.answer.trim().toUpperCase();
+    const ansIdx = ['A', 'B', 'C', 'D'].indexOf(ans);
+    if (ansIdx === -1) return null;
+    const m = p.fullPrompt.match(
+      /^([\s\S]*?)\s*A[．.]\s*([\s\S]+?)\s+B[．.]\s*([\s\S]+?)\s+C[．.]\s*([\s\S]+?)\s+D[．.]\s*([\s\S]+?)\s*$/,
+    );
+    if (!m) return null;
+    return {
+      kind: 'choice',
+      stem: m[1].trim(),
+      options: [
+        { label: 'A', text: `A. ${m[2].trim()}` },
+        { label: 'B', text: `B. ${m[3].trim()}` },
+        { label: 'C', text: `C. ${m[4].trim()}` },
+        { label: 'D', text: `D. ${m[5].trim()}` },
+      ],
+      answerIndex: ansIdx,
+      answerLetter: ans,
+    };
+  }
+
+  return null;
+}
+
+function renderStemWithBlank(
+  stem: string,
+  pickedLabel?: string,
+  isCorrect?: boolean,
+): React.ReactNode {
+  const blankRegex = /(_{3,}|（\s{2,}）)/g;
+  const parts = stem.split(blankRegex);
+  if (parts.length === 1) return stem;
+  return parts.map((part, idx) => {
+    if (!blankRegex.test(part)) {
+      blankRegex.lastIndex = 0;
+      return part;
+    }
+    blankRegex.lastIndex = 0;
+    const isParen = part.startsWith('（');
+    if (!pickedLabel) {
+      return (
+        <span
+          key={idx}
+          className="mx-1 inline-block min-w-[3.2rem] border-b-2 border-cyan-500/70 text-center font-mono text-xs text-cyan-600 dark:text-cyan-400"
+        >
+          {isParen ? '（ ? ）' : '____'}
+        </span>
+      );
+    }
+    return (
+      <span
+        key={idx}
+        className={`mx-1 inline-flex min-w-[2.4rem] items-center justify-center rounded px-2 py-0.5 font-mono text-xs font-bold ${
+          isCorrect
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+            : 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'
+        }`}
+      >
+        {isParen ? `（ ${pickedLabel} ）` : pickedLabel}
+      </span>
+    );
+  });
+}
+
 export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
   const [tab, setTab] = useState<TabKey>('homework');
   const [hwFilter, setHwFilter] = useState<number | 'all'>('all');
   const [query, setQuery] = useState('');
-  const [openHw, setOpenHw] = useState<Record<string, boolean>>({ hw1: true, hw3: true });
+  const [openHw, setOpenHw] = useState<Record<string, boolean>>({ hw1: true, hw2: true });
   const [openLab, setOpenLab] = useState<Record<string, boolean>>({ lab1: true, lab2: true, lab4: true });
   const [revealedAns, setRevealedAns] = useState<Record<string, boolean>>({});
   const [revealedCode, setRevealedCode] = useState<Record<string, boolean>>({});
+  const [pickedOptions, setPickedOptions] = useState<Record<string, number>>(() => {
+    try {
+      const raw = window.localStorage.getItem(QUIZ_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(pickedOptions));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [pickedOptions]);
 
   const toggleAns = (key: string) =>
     setRevealedAns((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -76,6 +208,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
     setRevealedAns((prev) => {
       const next = { ...prev };
       for (const code of probCodes) next[`${hwId}-${code}`] = value;
+      return next;
+    });
+  };
+
+  const resetHwQuiz = (hwId: string, probCodes: string[]) => {
+    setPickedOptions((prev) => {
+      const next = { ...prev };
+      for (const code of probCodes) delete next[`${hwId}-${code}`];
       return next;
     });
   };
@@ -129,7 +269,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
             返回总览
           </button>
           <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 font-semibold text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300">
-            完整原题 + 思路引导 · 答案/参考代码默认隐藏
+            一题一解 · 选择/判断支持交互填空 · 答案默认隐藏
           </span>
         </div>
 
@@ -140,7 +280,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
               作业与实验刷题 &amp; Coding 工坊
             </h1>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-              所有题目均已<strong>完整抄录原题</strong>（不用切回 PDF），并<strong>默认隐藏答案与完整参考代码</strong>：先看思路自己动脑写，卡壳再点开核对！
+              所有选择/判断题已拆成<strong>一题一卡可点击作答</strong>（点完自动填入横线/括号并判对错，进度存入本地）；简答/计算/实验均先给<strong>思路与行号指引</strong>，点按钮再看完整答案！
             </p>
           </div>
           <div className="relative w-full sm:w-72">
@@ -167,7 +307,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
             }`}
           >
             <ClipboardCheck className="h-4 w-4" />
-            8 次作业（先思后看）
+            8 次作业（一题一解）
           </button>
           <button
             type="button"
@@ -222,6 +362,9 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
             const isOpen = !!openHw[hw.id] || hwFilter !== 'all' || !!query.trim();
             const codes = hw.problems.map((p) => p.code);
             const allRevealed = codes.every((c) => !!revealedAns[`${hw.id}-${c}`]);
+            const objCodes = hw.problems.filter((p) => parseInteractiveQuiz(p) !== null).map((p) => p.code);
+            const objDone = objCodes.filter((c) => typeof pickedOptions[`${hw.id}-${c}`] === 'number').length;
+
             return (
               <section
                 key={hw.id}
@@ -244,6 +387,14 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                         <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                           {hw.assigned}
                         </span>
+                        <span className="rounded bg-indigo-50 px-2 py-0.5 font-mono text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          {hw.problems.length} 张题卡
+                        </span>
+                        {objCodes.length > 0 && (
+                          <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            客观已刷 {objDone}/{objCodes.length}
+                          </span>
+                        )}
                         <span className="font-mono text-slate-400">截止 {hw.deadline}</span>
                       </div>
                       <h2 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
@@ -259,14 +410,26 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                   </button>
 
                   {isOpen && (
-                    <button
-                      type="button"
-                      onClick={() => setHwAllAns(hw.id, codes, !allRevealed)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-emerald-300/80 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-                    >
-                      {allRevealed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                      {allRevealed ? '隐藏本套答案' : '展开本套答案'}
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {objDone > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => resetHwQuiz(hw.id, objCodes)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          重刷
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setHwAllAns(hw.id, codes, !allRevealed)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-300/80 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                      >
+                        {allRevealed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        {allRevealed ? '隐藏本套答案' : '展开本套答案'}
+                      </button>
+                    </div>
                   )}
                 </div>
 
@@ -275,7 +438,12 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                     <div className="space-y-4 border-t border-slate-200 px-4 py-4 sm:px-5 dark:border-slate-800">
                       {hw.problems.map((p) => {
                         const ansKey = `${hw.id}-${p.code}`;
-                        const shown = !!revealedAns[ansKey];
+                        const quiz = parseInteractiveQuiz(p);
+                        const pickedIdx = pickedOptions[ansKey];
+                        const hasPicked = typeof pickedIdx === 'number';
+                        const isCorrect = quiz ? pickedIdx === quiz.answerIndex : false;
+                        const shown = !!revealedAns[ansKey] || (!!quiz && hasPicked);
+
                         return (
                           <article
                             key={ansKey}
@@ -294,25 +462,64 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                               </h3>
                             </div>
 
-                            {/* 完整原题目（常显） */}
-                            <div className="rounded-lg border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/80">
-                              <div className="mb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                                原题全文
+                            {/* 题目区：选择/判断改为交互式点选填空；其他题展示原题全文 */}
+                            {quiz ? (
+                              <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+                                <p className="whitespace-pre-line text-xs font-semibold leading-relaxed text-slate-900 sm:text-sm dark:text-white">
+                                  {renderStemWithBlank(
+                                    quiz.stem,
+                                    hasPicked ? quiz.options[pickedIdx].label : undefined,
+                                    isCorrect,
+                                  )}
+                                </p>
+
+                                {p.promptDiagram && (
+                                  <div>{renderDiagram(p.promptDiagram)}</div>
+                                )}
+
+                                <div className="grid gap-2 sm:grid-cols-2">
+                                  {quiz.options.map((opt, oi) => {
+                                    const isPicked = pickedIdx === oi;
+                                    const isRight = oi === quiz.answerIndex;
+                                    let cls =
+                                      'border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-400 hover:bg-cyan-50/40 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-200 dark:hover:border-cyan-500';
+                                    if (hasPicked || revealedAns[ansKey]) {
+                                      if (isRight) {
+                                        cls =
+                                          'border-emerald-500 bg-emerald-50 font-semibold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
+                                      } else if (isPicked) {
+                                        cls =
+                                          'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
+                                      }
+                                    }
+                                    return (
+                                      <button
+                                        key={opt.label}
+                                        type="button"
+                                        onClick={() =>
+                                          setPickedOptions((prev) => ({ ...prev, [ansKey]: oi }))
+                                        }
+                                        className={`rounded-xl border px-3 py-2 text-left text-xs leading-relaxed transition ${cls}`}
+                                      >
+                                        {opt.text}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
                               </div>
-                              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800 sm:text-[13px] dark:text-slate-100">
-                                {p.fullPrompt}
-                              </pre>
-                              {hw.id === 'hw2' && p.code === 'T1' && (
-                                <div className="mt-3">
-                                  <T1EvenZeroGraph />
+                            ) : (
+                              <div className="rounded-lg border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+                                <div className="mb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                                  原题全文
                                 </div>
-                              )}
-                              {hw.id === 'hw2' && p.code === 'T11' && (
-                                <div className="mt-3">
-                                  <T11NfaGraph />
-                                </div>
-                              )}
-                            </div>
+                                <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800 sm:text-[13px] dark:text-slate-100">
+                                  {p.fullPrompt}
+                                </pre>
+                                {p.promptDiagram && (
+                                  <div className="mt-3">{renderDiagram(p.promptDiagram)}</div>
+                                )}
+                              </div>
+                            )}
 
                             {/* 解题思路（常显，不剧透答案） */}
                             <div className="rounded-lg border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/25 dark:text-amber-200">
@@ -327,31 +534,55 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                               </ul>
                             </div>
 
-                            {/* 点击展开参考答案按钮 */}
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => toggleAns(ansKey)}
-                                aria-expanded={shown}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                                  shown
-                                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                                    : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
-                                }`}
-                              >
-                                {shown ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                                {shown ? '收起参考答案' : '查看参考答案与解析'}
-                              </button>
-                            </div>
+                            {/* 展开/收起按钮（若选择/判断还没作答，也允许直接点开看解析） */}
+                            {!(quiz && hasPicked) && (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAns(ansKey)}
+                                  aria-expanded={shown}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                    shown
+                                      ? 'bg-slate-200 text-slate-800 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                                      : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+                                  }`}
+                                >
+                                  {shown ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                                  {shown ? '收起参考答案' : '查看参考答案与解析'}
+                                </button>
+                              </div>
+                            )}
 
-                            {/* 参考答案区（默认折叠） */}
+                            {/* 参考答案与解析区 */}
                             <div className="accordion-panel" data-open={shown ? 'true' : 'false'}>
                               <div className="accordion-inner">
-                                <div className="space-y-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3.5 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-                                  <div className="whitespace-pre-line leading-relaxed text-slate-800 dark:text-slate-200">
-                                    <span className="font-bold text-emerald-700 dark:text-emerald-400">参考答案：</span>
-                                    {renderInlineCode(p.answer)}
-                                  </div>
+                                <div
+                                  className={`space-y-2.5 rounded-xl border p-3.5 ${
+                                    quiz && hasPicked && !isCorrect
+                                      ? 'border-rose-300/80 bg-rose-50/45 dark:border-rose-900/50 dark:bg-rose-950/25'
+                                      : 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20'
+                                  }`}
+                                >
+                                  {quiz && hasPicked ? (
+                                    <div
+                                      className={`text-xs font-bold ${
+                                        isCorrect
+                                          ? 'text-emerald-700 dark:text-emerald-300'
+                                          : 'text-rose-700 dark:text-rose-300'
+                                      }`}
+                                    >
+                                      {isCorrect
+                                        ? `✅ 回答正确！答案：${p.answer}`
+                                        : `❌ 选错了，你选了 ${quiz.options[pickedIdx].label}；正确答案：${p.answer}`}
+                                    </div>
+                                  ) : (
+                                    <div className="whitespace-pre-line leading-relaxed text-slate-800 dark:text-slate-200">
+                                      <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                                        参考答案：
+                                      </span>
+                                      {renderInlineCode(p.answer)}
+                                    </div>
+                                  )}
 
                                   {p.explain && (
                                     <p className="leading-relaxed text-slate-700 dark:text-slate-300">
@@ -406,16 +637,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                                     </div>
                                   )}
 
-                                  {hw.id === 'hw2' && p.code === 'T1' && (
-                                    <div className="space-y-3">
-                                      <T1DfaVsPdaGraph />
-                                      <T1DoubleAGraph />
-                                    </div>
-                                  )}
-                                  {hw.id === 'hw2' && p.code === 'T4' && <T4EquivalenceGraph />}
-                                  {hw.id === 'hw2' && p.code === 'T11' && <T11DfaGraph />}
-                                  {hw.id === 'hw2' && p.code === 'T13' && <T13CounterExampleGraph />}
-                                  {hw.id === 'hw2' && p.code === 'T14' && <T14DfaGraph />}
+                                  {p.answerDiagram && renderDiagram(p.answerDiagram)}
                                 </div>
                               </div>
                             </div>
