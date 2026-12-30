@@ -160,7 +160,7 @@ A．汇编程序的翻译    B．高级语言程序的解释执行    C．机器
           '执行过程按 C 语言 gcc 全链路顺着写 5 步：预处理 → 编译 → 汇编 → 链接 → 运行。',
         ],
         answer:
-          '两种执行方式：编译方式、解释方式。\n相同点：都完成高级语言到机器行为的转换，都要做词法、语法、语义分析。\n不同点：编译方式完整翻译并产目标程序、运行快、改后必须重编；解释方式不产目标程序、边翻译边执行、运行慢、改后直接运行。\n编译 5 步：预处理（宏/头文件）→ 编译（词/语/义/中间代码/优化/汇编）→ 汇编（.obj）→ 链接（合并库生成可执行文件）→ 运行（OS 加载交 CPU 执行）。',
+          '两种执行方式：编译方式（Compilation）、解释方式（Interpretation）。\n相同点：都完成高级语言到机器行为的转换，都要做词法、语法、语义分析。\n不同点：编译方式完整翻译并产目标程序、运行快、改后必须重编；解释方式不产目标程序、边翻译边执行、运行慢、改后直接运行。\n编译 5 步：预处理（Preprocess，产出 `.i`）→ 编译（Compile，词/语/义/中间代码/优化，产出汇编文本 `.s`/`.asm`）→ 汇编（Assemble，产出目标文件 `.o`/`.obj`）→ 链接（Link，合并库生成可执行文件）→ 运行（Run，OS 加载交 CPU 执行）。',
       },
       {
         code: 'T7',
@@ -172,7 +172,7 @@ A．汇编程序的翻译    B．高级语言程序的解释执行    C．机器
           '每条都用“输入是什么 → 干什么 → 输出是什么”三段式写，拿满分最稳。',
         ],
         answer:
-          '① 词法分析器：输入源程序字符流，切分并识别单词符号（关键字、标识符、常数、界符等）。\n② 语法分析器：接收单词流，分析语法结构、构造语法树并检查语法错误。\n③ 语义分析器：进行静态语义检查（如类型检查、未声明引用）。\n④ 中间代码生成器：生成与机器无关的中间代码（如四元式、逆波兰式）。\n⑤ 代码优化器：对中间代码做等价变换，提高时空效率。\n⑥ 目标代码生成器：将中间代码翻译成目标机器指令（汇编/机器码）。\n⑦ 表格管理程序：记录标识符名字、类型、地址等信息，供各阶段频繁查询修改。\n⑧ 错误处理程序：在各阶段发现错误后报告位置、类型并尽量恢复继续编译。',
+          '① 词法分析器（Lexical Analyzer / Lexer / Scanner）：输入源程序字符流（Character Stream），切分并识别单词符号（Token：关键字 Keyword、标识符 Identifier、常数 Constant/Literal、界符 Delimiter 等）。\n② 语法分析器（Syntax Analyzer / Parser）：接收单词流（Token Stream），分析语法结构、构造语法树（Syntax Tree / Parse Tree）并检查语法错误（Syntax Error）。\n③ 语义分析器（Semantic Analyzer）：进行静态语义检查（Static Semantic Analysis，如类型检查 Type Checking、未声明引用 Undeclared Reference 等）。\n④ 中间代码生成器（Intermediate Code Generator）：生成与机器无关的中间代码 / 中间表示（Intermediate Code / Intermediate Representation, IR，如四元式 Quadruple、逆波兰式 Reverse Polish Notation / RPN）。\n⑤ 代码优化器（Code Optimizer）：对中间代码做等价变换（Equivalent Transformation），提高时空效率（Time & Space Efficiency）。\n⑥ 目标代码生成器（Target Code Generator / Codegen）：将中间代码翻译成目标机器指令（Target Machine Instructions，如汇编代码 Assembly Code / 机器码 Machine Code）。\n⑦ 表格管理程序（Symbol Table Manager / Table Management）：管理符号表（Symbol Table），记录标识符（Identifier）的名字（Name）、类型（Type）、地址（Address / Offset）等信息，供各阶段频繁查询修改。\n⑧ 错误处理程序（Error Handler）：在各阶段发现错误后报告位置（Location）、类型（Error Type）并尽量恢复（Error Recovery）以继续编译。',
       },
     ],
   },
