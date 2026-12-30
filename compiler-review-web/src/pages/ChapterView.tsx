@@ -15,14 +15,12 @@ import { GLOSSARY } from '../data/glossary';
 import { QUIZZES } from '../data/quizzes';
 import type { MasteryStatus } from '../hooks/useProgress';
 import type { QuizRecord } from '../hooks/useQuizStore';
-import type { StudyMode } from '../hooks/useStudyMode';
 import { ChapterLab } from '../components/labs/CompilerLabs';
 import { IndustryPanel } from '../components/IndustryPanel';
 
 interface ChapterViewProps {
   chapter: ChapterMeta;
   onNavigate: (r: AppRoute) => void;
-  studyMode: StudyMode;
   recallMode: boolean;
   getStatus: (id: string) => MasteryStatus;
   cycleStatus: (id: string) => void;
@@ -33,7 +31,6 @@ interface ChapterViewProps {
 export const ChapterView: React.FC<ChapterViewProps> = ({
   chapter,
   onNavigate,
-  studyMode,
   recallMode,
   getStatus,
   cycleStatus,
@@ -150,11 +147,11 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
         </div>
       </div>
 
-      {/* 01 核心概念（随顶栏三态切换） */}
+      {/* 01 核心概念（教材口径 + 小白直觉 + 一句话） */}
       <section id="sec-core" className="scroll-mt-20 space-y-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
           <span className="rounded bg-cyan-600 px-2 py-0.5 font-mono text-xs text-white">01</span>
-          核心概念（当前视角：{studyMode === 'novice' ? '小白通俗讲' : studyMode === 'oneliner' ? '考前一句话' : '严谨教材口径'}）
+          核心概念
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {chapter.concepts.map((c) => (
@@ -165,14 +162,15 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                 className={`mt-2 text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-slate-300 ${recallMode ? 'recall-mask' : ''}`}
                 data-revealed={revealed[c.title] ? 'true' : 'false'}
               >
-                {studyMode === 'novice' ? c.novice : studyMode === 'oneliner' ? c.oneLiner : c.exam}
+                {c.exam}
               </p>
-              {studyMode !== 'oneliner' && (
-                <div className="mt-2.5 rounded-lg bg-cyan-50/70 px-2.5 py-1.5 text-[11px] font-medium text-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-200">
-                  <Sparkles className="mr-1 inline h-3 w-3" />
-                  一句话：{c.oneLiner}
-                </div>
-              )}
+              <div className="mt-2 rounded-lg bg-amber-50/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-950 dark:bg-amber-950/25 dark:text-amber-200">
+                <strong>小白直觉：</strong>{c.novice}
+              </div>
+              <div className="mt-2 rounded-lg bg-cyan-50/70 px-2.5 py-1.5 text-[11px] font-medium text-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-200">
+                <Sparkles className="mr-1 inline h-3 w-3" />
+                一句话：{c.oneLiner}
+              </div>
             </div>
           ))}
         </div>
@@ -287,11 +285,9 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
                 <span key={kw} className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">{kw}</span>
               ))}
             </div>
-            {studyMode === 'novice' && (
-              <div className="rounded-xl bg-amber-50/70 px-3 py-2 text-xs text-amber-950 dark:bg-amber-950/25 dark:text-amber-200">
-                <strong>小白直觉：</strong>{qa.novice}
-              </div>
-            )}
+            <div className="rounded-xl bg-amber-50/70 px-3 py-2 text-xs text-amber-950 dark:bg-amber-950/25 dark:text-amber-200">
+              <strong>小白直觉：</strong>{qa.novice}
+            </div>
             <div className="rounded-xl bg-cyan-50/70 px-3 py-2 text-xs font-medium text-cyan-950 dark:bg-cyan-950/30 dark:text-cyan-200">
               <Sparkles className="mr-1 inline h-3 w-3" />
               一句话：{qa.oneLiner}

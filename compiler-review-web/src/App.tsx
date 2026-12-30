@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import { CHAPTERS, type AppRoute } from './data/chapters';
 import { useTheme } from './hooks/useTheme';
-import { useStudyMode } from './hooks/useStudyMode';
 import { useProgress } from './hooks/useProgress';
 import { useQuizStore } from './hooks/useQuizStore';
+import { OnThisPageDropdown } from './components/OnThisPageDropdown';
 import { HubPage } from './pages/HubPage';
 import { SampleExamPage } from './pages/SampleExamPage';
 import { ResourcesPage } from './pages/ResourcesPage';
@@ -36,7 +36,6 @@ export default function App() {
   const [recallMode, setRecallMode] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
-  const { studyMode, setStudyMode } = useStudyMode();
   const { getStatus, cycleStatus, resetAll } = useProgress();
   const { records: quizRecords, submitAnswer, resetAllQuizzes } = useQuizStore();
 
@@ -148,18 +147,7 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="hidden rounded-lg bg-slate-100 p-0.5 text-xs sm:inline-flex dark:bg-slate-800">
-            {([['novice', '小白讲'], ['exam', '教材口径'], ['oneliner', '一句话']] as const).map(([m, label]) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setStudyMode(m)}
-                className={`rounded-md px-2.5 py-1 font-medium transition ${studyMode === m ? 'bg-cyan-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <OnThisPageDropdown routeKey={route} />
 
           <button
             type="button"
@@ -215,7 +203,6 @@ export default function App() {
             <ChapterView
               chapter={activeChapter}
               onNavigate={navigate}
-              studyMode={studyMode}
               recallMode={recallMode}
               getStatus={getStatus}
               cycleStatus={cycleStatus}
