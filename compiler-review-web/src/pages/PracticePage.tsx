@@ -17,6 +17,7 @@ import {
 import type { AppRoute } from '../data/chapters';
 import { HOMEWORK_SETS, LAB_GUIDES, type DiagramKey, type HwProblem } from '../data/practice';
 import {
+  T1ChomskyHierarchyGraph,
   T1DoubleAGraph,
   T1DfaVsPdaGraph,
   T1EvenZeroGraph,
@@ -49,6 +50,8 @@ function renderDiagram(key?: DiagramKey): React.ReactNode {
       return <T1EvenZeroGraph />;
     case 't1-dfa-vs-pda':
       return <T1DfaVsPdaGraph />;
+    case 't1-chomsky':
+      return <T1ChomskyHierarchyGraph />;
     case 't1-double-a':
       return <T1DoubleAGraph />;
     case 't4-equiv':
@@ -585,7 +588,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                                   )}
 
                                   {p.explain && (
-                                    <p className="leading-relaxed text-slate-700 dark:text-slate-300">
+                                    <p className="whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-300">
                                       <strong>解析：</strong>
                                       {renderInlineCode(p.explain)}
                                     </p>

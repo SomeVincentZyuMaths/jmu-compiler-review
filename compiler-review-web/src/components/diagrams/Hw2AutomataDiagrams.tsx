@@ -566,3 +566,58 @@ export const T1DfaVsPdaGraph: React.FC = () => (
     </text>
   </SvgWrap>
 );
+
+/** T1(7) 乔姆斯基谱系（Chomsky Hierarchy）0～3 型文法嵌套包含图 */
+export const T1ChomskyHierarchyGraph: React.FC = () => (
+  <SvgWrap
+    title="T1(7) 核心模型 · 乔姆斯基谱系（Chomsky Hierarchy）嵌套套娃图"
+    subtitle="数字越小 → 限制越少 → 表达能力越强；数字越大 → 限制越多 → 构造越简单、跑得越快"
+    viewBox="0 0 640 286"
+    maxWidth="680px"
+  >
+    {/* Type 0 */}
+    <rect x={16} y={12} width={608} height={224} rx={16} fill="rgba(148,163,184,0.10)" stroke="#94a3b8" strokeWidth={1.6} />
+    <text x={32} y={33} fontSize="11.5" fontWeight="700" className="fill-slate-600 dark:fill-slate-300">
+      0 型文法 · 短语结构文法（PSG / 无限制文法）
+    </text>
+    <text x={608} y={33} textAnchor="end" fontSize="10.5" className="fill-slate-500 dark:fill-slate-400">
+      等价：图灵机（TM）· 递归可枚举语言
+    </text>
+
+    {/* Type 1 */}
+    <rect x={44} y={46} width={552} height={176} rx={14} fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" strokeWidth={1.6} />
+    <text x={60} y={67} fontSize="11.5" fontWeight="700" fill="#8b5cf6">
+      1 型文法 · 上下文有关文法（CSG）
+    </text>
+    <text x={580} y={67} textAnchor="end" fontSize="10.5" className="fill-violet-500/90 dark:fill-violet-300/90">
+      等价：线性界限自动机（LBA）· |α| ≤ |β|
+    </text>
+
+    {/* Type 2 */}
+    <rect x={76} y={80} width={488} height={128} rx={12} fill="rgba(6,182,212,0.11)" stroke="#06b6d4" strokeWidth={1.7} />
+    <text x={92} y={101} fontSize="11.5" fontWeight="700" fill="#06b6d4">
+      2 型文法 · 上下文无关文法（CFG）
+    </text>
+    <text x={548} y={101} textAnchor="end" fontSize="10.5" className="fill-cyan-600 dark:fill-cyan-300">
+      等价：下推自动机（PDA = FA + 栈）· 语法分析
+    </text>
+
+    {/* Type 3 */}
+    <rect x={112} y={116} width={416} height={76} rx={10} fill="rgba(16,185,129,0.14)" stroke="#10b981" strokeWidth={2} />
+    <text x={320} y={140} textAnchor="middle" fontSize="12" fontWeight="700" fill="#10b981">
+      3 型文法 · 正则文法（RG） / 正规式（RE）
+    </text>
+    <text x={320} y={159} textAnchor="middle" fontSize="10.5" fill="currentColor">
+      等价：有限自动机（DFA / NFA）· 词法分析（标识符 / 数字）
+    </text>
+    <text x={320} y={177} textAnchor="middle" fontSize="10" className="fill-emerald-600 dark:fill-emerald-300" fontFamily="ui-monospace, Consolas, monospace">
+      反例：aⁿbⁿ / 嵌套括号 ((())) → 3 型写不出，需 2 型（S → aSb | ε）
+    </text>
+
+    {/* Bottom summary bar */}
+    <rect x={16} y={248} width={608} height={28} rx={8} fill="rgba(244,63,94,0.09)" stroke="rgba(244,63,94,0.45)" strokeWidth={1.2} />
+    <text x={320} y={266} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#f43f5e">
+      真子集链：3型（正则）⊂ 2型（CFG）⊂ 1型（CSG）⊂ 0型（PSG）  |  C 项说“正则强于 CFG”，正好说反！
+    </text>
+  </SvgWrap>
+);
