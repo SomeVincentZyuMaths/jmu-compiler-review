@@ -28,6 +28,7 @@ import {
   T13CounterExampleGraph,
   T14DfaGraph,
 } from '../components/diagrams/Hw2AutomataDiagrams';
+import { T11SubsetConstructionDemo } from '../components/diagrams/T11SubsetConstructionDemo';
 
 interface PracticePageProps {
   onNavigate: (r: AppRoute) => void;
@@ -61,6 +62,8 @@ function renderDiagram(key?: DiagramKey): React.ReactNode {
       return <T11OriginalNfaGraph />;
     case 't11-nfa':
       return <T11NfaGraph />;
+    case 't11-subset-demo':
+      return <T11SubsetConstructionDemo />;
     case 't11-dfa':
       return <T11DfaGraph />;
     case 't13-counter':
