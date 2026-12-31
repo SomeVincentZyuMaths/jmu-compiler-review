@@ -22,6 +22,67 @@ const LL1_TABLE: Record<string, Partial<Record<string, string>>> = {
 
 const INPUT_CHARS = ['a', 'a', 'd', 'l', '#'];
 
+interface TableFillStep {
+  rule: string;
+  ruleType: 'first' | 'follow';
+  setLabel: string;
+  reason: string;
+  cells: [string, string][];
+}
+
+const TABLE_FILL_STEPS: TableFillStep[] = [
+  {
+    rule: "A → aA'",
+    ruleType: 'first',
+    setLabel: "FIRST(aA') = { a }",
+    reason: "右部不是 ε，直接看开头第一个终结符 a → 把「A → aA'」写进 M[A, a]！",
+    cells: [['A', 'a']],
+  },
+  {
+    rule: "A' → AB",
+    ruleType: 'first',
+    setLabel: 'FIRST(AB) = FIRST(A) = { a }',
+    reason: "右部开头是非终结符 A，去查 FIRST(A) 得到 { a } → 写进 M[A', a]！",
+    cells: [["A'", 'a']],
+  },
+  {
+    rule: "A' → ε",
+    ruleType: 'follow',
+    setLabel: "FOLLOW(A') = { d, # }",
+    reason: "★关键！右部是 ε（变空消失），必须改看谁能跟在 A' 后面：FOLLOW(A')={d, #} → 同时填进 M[A', d] 和 M[A', #] 两格！",
+    cells: [
+      ["A'", 'd'],
+      ["A'", '#'],
+    ],
+  },
+  {
+    rule: "B → dB'",
+    ruleType: 'first',
+    setLabel: "FIRST(dB') = { d }",
+    reason: "右部一开头就是终结符 d → 写进 M[B, d]！",
+    cells: [['B', 'd']],
+  },
+  {
+    rule: "B' → bB'",
+    ruleType: 'first',
+    setLabel: "FIRST(bB') = { b }",
+    reason: "右部一开头就是终结符 b → 写进 M[B', b]！",
+    cells: [
+      ["B'", 'b'],
+    ],
+  },
+  {
+    rule: "B' → ε",
+    ruleType: 'follow',
+    setLabel: "FOLLOW(B') = { d, # }",
+    reason: "★关键！右部是 ε，改看 FOLLOW(B')={d, #} → 同时填进 M[B', d] 和 M[B', #] 两格！全部填完且无撞格，确为 LL(1)！",
+    cells: [
+      ["B'", 'd'],
+      ["B'", '#'],
+    ],
+  },
+];
+
 interface TraceStep {
   stack: string[];
   cursor: number;
@@ -111,8 +172,11 @@ export const Hw3T10Ll1Demo: React.FC = () => {
   const [tab, setTab] = useState<SubTab>('trace');
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [fillIdx, setFillIdx] = useState(TABLE_FILL_STEPS.length - 1);
+  const [fillPlaying, setFillPlaying] = useState(false);
 
   const cur = TRACE_STEPS[idx];
+  const curFill = TABLE_FILL_STEPS[fillIdx];
 
   useEffect(() => {
     if (!playing || tab !== 'trace') return;
@@ -123,6 +187,16 @@ export const Hw3T10Ll1Demo: React.FC = () => {
     const t = window.setTimeout(() => setIdx((i) => Math.min(i + 1, TRACE_STEPS.length - 1)), 1750);
     return () => window.clearTimeout(t);
   }, [playing, idx, tab]);
+
+  useEffect(() => {
+    if (!fillPlaying || tab !== 'table') return;
+    if (fillIdx >= TABLE_FILL_STEPS.length - 1) {
+      setFillPlaying(false);
+      return;
+    }
+    const t = window.setTimeout(() => setFillIdx((i) => Math.min(i + 1, TABLE_FILL_STEPS.length - 1)), 1900);
+    return () => window.clearTimeout(t);
+  }, [fillPlaying, fillIdx, tab]);
 
   const togglePlay = () => {
     if (idx >= TRACE_STEPS.length - 1) {
@@ -146,7 +220,7 @@ export const Hw3T10Ll1Demo: React.FC = () => {
             <button
               key={t.id}
               type="button"
-              onClick={() => { setTab(t.id); setPlaying(false); }}
+              onClick={() => { setTab(t.id); setPlaying(false); setFillPlaying(false); }}
               className={`rounded-lg px-2.5 py-1 text-[10.5px] font-bold transition ${
                 tab === t.id
                   ? 'bg-cyan-600 text-white shadow-sm'
@@ -259,45 +333,150 @@ export const Hw3T10Ll1Demo: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-            <table className="w-full min-w-[400px] border-collapse text-center font-mono text-[11px]">
-              <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                <tr>
-                  <th className="border-r border-slate-200 px-3 py-1.5 dark:border-slate-800">M[非终结, 终结]</th>
-                  {COLS.map((c) => (
-                    <th key={c} className="px-3 py-1.5">{c}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-950/50">
-                {ROWS.map((r) => (
-                  <tr key={r}>
-                    <td className="border-r border-slate-200 bg-slate-50 px-3 py-1.5 font-bold dark:border-slate-800 dark:bg-slate-900/60">{r}</td>
-                    {COLS.map((c) => {
-                      const val = LL1_TABLE[r]?.[c] ?? '';
-                      const isEps = val.endsWith('ε');
-                      return (
-                        <td
-                          key={c}
-                          className={`px-2 py-1.5 ${
-                            isEps
-                              ? 'bg-amber-500/15 font-semibold text-amber-800 dark:text-amber-200'
-                              : val
-                                ? 'font-semibold text-cyan-800 dark:text-cyan-200'
-                                : 'text-slate-300 dark:text-slate-700'
-                          }`}
-                        >
-                          {val || '—'}
-                        </td>
-                      );
-                    })}
+          {/* Step-by-step Table Fill Animation */}
+          <div className="space-y-2 rounded-lg border border-cyan-500/30 bg-cyan-50/40 p-2.5 dark:border-cyan-500/25 dark:bg-slate-900/60">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                逐条填表动画（看清每条产生式怎么塞进格子）：
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => { setFillPlaying(false); setFillIdx((i) => Math.max(0, i - 1)); }}
+                  disabled={fillIdx === 0}
+                  className="rounded border border-slate-200 bg-white p-1 text-slate-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (fillIdx >= TABLE_FILL_STEPS.length - 1) {
+                      setFillIdx(0);
+                      setFillPlaying(true);
+                    } else {
+                      setFillPlaying((p) => !p);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded bg-cyan-600 px-2 py-1 text-[10.5px] font-bold text-white hover:bg-cyan-500"
+                >
+                  {fillPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                  {fillPlaying ? '暂停' : fillIdx >= TABLE_FILL_STEPS.length - 1 ? '从头演一遍' : '继续播放'}
+                </button>
+                <span className="px-1 font-mono text-[11px] font-bold text-cyan-700 dark:text-cyan-300">
+                  {fillIdx + 1}/{TABLE_FILL_STEPS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => { setFillPlaying(false); setFillIdx((i) => Math.min(TABLE_FILL_STEPS.length - 1, i + 1)); }}
+                  disabled={fillIdx >= TABLE_FILL_STEPS.length - 1}
+                  className="rounded bg-cyan-600 p-1 text-white disabled:opacity-40"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setFillPlaying(false); setFillIdx(0); }}
+                  title="重置到第 1 条"
+                  className="rounded border border-slate-200 bg-white p-1 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Rule Pills */}
+            <div className="flex flex-wrap gap-1.5 font-mono text-[10.5px]">
+              {TABLE_FILL_STEPS.map((st, i) => (
+                <button
+                  key={st.rule}
+                  type="button"
+                  onClick={() => { setFillPlaying(false); setFillIdx(i); }}
+                  className={`rounded-md border px-2 py-0.5 transition ${
+                    i === fillIdx
+                      ? st.ruleType === 'follow'
+                        ? 'border-amber-500 bg-amber-500 font-bold text-white shadow-sm'
+                        : 'border-cyan-500 bg-cyan-600 font-bold text-white shadow-sm'
+                      : i < fillIdx
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400'
+                  }`}
+                >
+                  {i + 1}. {st.rule}
+                </button>
+              ))}
+            </div>
+
+            {/* Current Fill Rule Explanation */}
+            <div
+              className={`rounded-md border px-2.5 py-1.5 text-[11px] ${
+                curFill.ruleType === 'follow'
+                  ? 'border-amber-400 bg-amber-50/80 text-amber-950 dark:border-amber-700 dark:bg-amber-950/35 dark:text-amber-100'
+                  : 'border-cyan-300 bg-white/90 text-slate-800 dark:border-cyan-800 dark:bg-slate-950/60 dark:text-slate-200'
+              }`}
+            >
+              <span className="mr-1.5 rounded bg-slate-900/10 px-1.5 py-0.5 font-mono text-[10px] font-bold dark:bg-white/10">
+                {curFill.setLabel}
+              </span>
+              {curFill.reason}
+            </div>
+
+            {/* Animated Matrix */}
+            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table className="w-full min-w-[400px] border-collapse text-center font-mono text-[11px]">
+                <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                  <tr>
+                    <th className="border-r border-slate-200 px-3 py-1.5 dark:border-slate-800">M[非终结, 终结]</th>
+                    {COLS.map((c) => (
+                      <th key={c} className="px-3 py-1.5">{c}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-950/50">
+                  {ROWS.map((r) => (
+                    <tr key={r}>
+                      <td className="border-r border-slate-200 bg-slate-50 px-3 py-1.5 font-bold dark:border-slate-800 dark:bg-slate-900/60">{r}</td>
+                      {COLS.map((c) => {
+                        const val = LL1_TABLE[r]?.[c] ?? '';
+                        const ownerStep = TABLE_FILL_STEPS.findIndex((st) =>
+                          st.cells.some(([rr, cc]) => rr === r && cc === c),
+                        );
+                        const filled = ownerStep >= 0 && ownerStep <= fillIdx;
+                        const isNow = ownerStep === fillIdx;
+                        const isEps = val.endsWith('ε');
+                        return (
+                          <td
+                            key={c}
+                            onClick={() => {
+                              if (ownerStep >= 0) {
+                                setFillPlaying(false);
+                                setFillIdx(ownerStep);
+                              }
+                            }}
+                            className={`px-2 py-1.5 transition-all ${ownerStep >= 0 ? 'cursor-pointer' : ''} ${
+                              isNow
+                                ? isEps
+                                  ? 'bg-amber-500 font-bold text-white ring-2 ring-amber-300'
+                                  : 'bg-cyan-600 font-bold text-white ring-2 ring-cyan-300'
+                                : filled
+                                  ? isEps
+                                    ? 'bg-amber-500/15 font-semibold text-amber-800 dark:text-amber-200'
+                                    : 'font-semibold text-cyan-800 dark:text-cyan-200'
+                                  : 'text-slate-300 dark:text-slate-700'
+                            }`}
+                          >
+                            {filled ? val : '…'}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           <p className="text-[10.5px] text-slate-600 dark:text-slate-400">
-            💡 琥珀色格子就是<strong>空产生式填进 <code>FOLLOW = {'{d, #}'}</code> 列</strong>的结果，每格最多 1 条产生式 ⇒ 无冲突 ⇒ 确为 LL(1) 文法！
+            💡 <strong>填表口诀（考场稳拿分）：</strong>右部不是 <code>ε</code> 就看 <strong>FIRST</strong> 填；右部是 <code>ε</code> 就改看 <strong>FOLLOW</strong> 填！点上方「从头演一遍」就能看到 6 条产生式一格格填满且无撞格。
           </p>
         </div>
       )}
