@@ -222,6 +222,43 @@ export const Hw3T10Ll1Demo: React.FC = () => {
             </div>
           </div>
 
+          {/* LL(1) Three Conditions Explained with HW3 T10 */}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="rounded-lg border border-cyan-500/35 bg-cyan-500/5 p-2.5 text-[10.5px] leading-relaxed">
+              <div className="font-bold text-cyan-800 dark:text-cyan-300">
+                条件 ②：各候选的 FIRST 两两不相交
+              </div>
+              <p className="mt-1 text-slate-700 dark:text-slate-300">
+                人话：<strong>多选一时，不同分支的“打头字母”不能重复！</strong>否则偷看 1 个字符时，同一格子得塞进两条规则（撞车）。
+              </p>
+              <div className="mt-1.5 space-y-1 font-mono text-[10px]">
+                <div className="rounded bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-300">
+                  ✗ 改前 A→aAB | a：{'{a}'} ∩ {'{a}'} = {'{a}'} ≠ ∅（撞车！）
+                </div>
+                <div className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
+                  ✓ 改后 A&apos;→AB | ε：{'{a}'} ∩ {'{ε}'} = ∅；B&apos;→bB&apos; | ε：{'{b}'} ∩ {'{ε}'} = ∅
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-amber-500/35 bg-amber-500/5 p-2.5 text-[10.5px] leading-relaxed">
+              <div className="font-bold text-amber-800 dark:text-amber-300">
+                条件 ③：含 ε 时，非空 FIRST ∩ FOLLOW = ∅
+              </div>
+              <p className="mt-1 text-slate-700 dark:text-slate-300">
+                人话：<strong>“走进去展开”和“直接变空跳过（ε）”的信号灯不能撞色！</strong>若撞色，遇该字符不知该展开还是直接弹空。
+              </p>
+              <div className="mt-1.5 space-y-1 font-mono text-[10px]">
+                <div className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
+                  ✓ A&apos;：FIRST(AB)={'{a}'} ∩ FOLLOW(A&apos;)={'{d,#}'} = ∅
+                </div>
+                <div className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
+                  ✓ B&apos;：FIRST(bB&apos;)={'{b}'} ∩ FOLLOW(B&apos;)={'{d,#}'} = ∅
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
             <table className="w-full min-w-[400px] border-collapse text-center font-mono text-[11px]">
               <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
