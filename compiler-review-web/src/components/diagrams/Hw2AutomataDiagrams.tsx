@@ -691,3 +691,66 @@ export const T1ChomskyHierarchyGraph: React.FC = () => (
     </text>
   </SvgWrap>
 );
+
+/** T14 原题 B 项供选择的 4 张状态转换图（①/②/③/④），严格对照第 2 讲 PDF P173 */
+const MiniT14Option: React.FC<{
+  ox: number;
+  oy: number;
+  badge: string;
+  q0ToQ2?: string;
+  q1ToQ2: string;
+}> = ({ ox, oy, badge, q0ToQ2, q1ToQ2 }) => {
+  const q0x = ox + 86;
+  const q0y = oy + 42;
+  const q1x = ox + 196;
+  const q1y = oy + 42;
+  const q2x = ox + 141;
+  const q2y = oy + 104;
+  return (
+    <g>
+      <rect x={ox + 6} y={oy + 6} width={256} height={148} rx={10} fill="rgba(148,163,184,0.06)" stroke="rgba(148,163,184,0.35)" strokeWidth={1.2} />
+      <text x={ox + 22} y={oy + 29} fontSize="13" fontWeight="700" fill="currentColor">
+        {badge}
+      </text>
+
+      {/* q0 -0-> q1 */}
+      <line x1={q0x + 17} y1={q0y} x2={q1x - 19} y2={q1y} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#hw2-arrow)" />
+      <EdgeLabel x={(q0x + q1x) / 2} y={q0y - 9} text="0" />
+
+      {/* optional q0 -> q2 */}
+      {q0ToQ2 && (
+        <>
+          <line x1={q0x + 11} y1={q0y + 13} x2={q2x - 14} y2={q2y - 13} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#hw2-arrow)" />
+          <EdgeLabel x={q0x + 15} y={q0y + 42} text={q0ToQ2} />
+        </>
+      )}
+
+      {/* q1 -> q2 */}
+      <line x1={q1x - 11} y1={q1y + 13} x2={q2x + 14} y2={q2y - 13} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#hw2-arrow)" />
+      <EdgeLabel x={q1x - 15} y={q1y + 42} text={q1ToQ2} />
+
+      {/* q2 self-loop 0,1 */}
+      <path d={`M ${q2x - 9} ${q2y + 16} C ${q2x - 20} ${q2y + 44}, ${q2x + 20} ${q2y + 44}, ${q2x + 9} ${q2y + 16}`} fill="none" stroke="currentColor" strokeWidth={1.4} markerEnd="url(#hw2-arrow)" />
+      <EdgeLabel x={q2x} y={q2y + 46} text="0, 1" />
+
+      {/* nodes */}
+      <StateNode cx={q0x} cy={q0y} label="q0" r={16} start />
+      <StateNode cx={q1x} cy={q1y} label="q1" r={16} />
+      <StateNode cx={q2x} cy={q2y} label="q2" r={16} accept />
+    </g>
+  );
+};
+
+export const T14OptionsGridGraph: React.FC = () => (
+  <SvgWrap
+    title="T14 原题选项 B · 供选择的 4 张状态转换图（① / ② / ③ / ④）"
+    subtitle="对照第 2 讲 PDF P173 复刻 · 根据题目 δ 定义逐条核对选出唯一正确的图"
+    viewBox="0 0 560 326"
+    maxWidth="620px"
+  >
+    <MiniT14Option ox={10} oy={2} badge="①" q0ToQ2="0" q1ToQ2="1" />
+    <MiniT14Option ox={282} oy={2} badge="②" q1ToQ2="0" />
+    <MiniT14Option ox={10} oy={164} badge="③" q0ToQ2="1" q1ToQ2="0" />
+    <MiniT14Option ox={282} oy={164} badge="④" q1ToQ2="1" />
+  </SvgWrap>
+);

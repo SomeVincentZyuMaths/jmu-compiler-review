@@ -27,6 +27,7 @@ import {
   T11OriginalNfaGraph,
   T13CounterExampleGraph,
   T14DfaGraph,
+  T14OptionsGridGraph,
 } from '../components/diagrams/Hw2AutomataDiagrams';
 import { T11SubsetConstructionDemo } from '../components/diagrams/T11SubsetConstructionDemo';
 
@@ -68,6 +69,8 @@ function renderDiagram(key?: DiagramKey): React.ReactNode {
       return <T11DfaGraph />;
     case 't13-counter':
       return <T13CounterExampleGraph />;
+    case 't14-options':
+      return <T14OptionsGridGraph />;
     case 't14-dfa':
       return <T14DfaGraph />;
     default:
