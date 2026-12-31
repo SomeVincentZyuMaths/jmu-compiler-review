@@ -31,6 +31,7 @@ import {
 } from '../components/diagrams/Hw2AutomataDiagrams';
 import { T11SubsetConstructionDemo } from '../components/diagrams/T11SubsetConstructionDemo';
 import { Hw3T10Ll1Demo } from '../components/diagrams/Hw3T10Ll1Demo';
+import { Hw3T45Part1Quiz, Hw3T45Part2Quiz } from '../components/diagrams/Hw3T45ClozeQuiz';
 
 interface PracticePageProps {
   onNavigate: (r: AppRoute) => void;
@@ -76,6 +77,10 @@ function renderDiagram(key?: DiagramKey): React.ReactNode {
       return <T14DfaGraph />;
     case 'hw3-t10-ll1':
       return <Hw3T10Ll1Demo />;
+    case 'hw3-t45-1':
+      return <Hw3T45Part1Quiz />;
+    case 'hw3-t45-2':
+      return <Hw3T45Part2Quiz />;
     default:
       return null;
   }
