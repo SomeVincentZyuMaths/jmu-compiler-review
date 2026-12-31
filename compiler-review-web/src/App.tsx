@@ -29,8 +29,8 @@ const VALID_ROUTES: AppRoute[] = [
 ];
 
 function parseHash(): AppRoute {
-  const h = window.location.hash.replace(/^#\/?/, '').trim() as AppRoute;
-  return VALID_ROUTES.includes(h) ? h : 'hub';
+  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim() as AppRoute;
+  return VALID_ROUTES.includes(raw) ? raw : 'hub';
 }
 
 export default function App() {

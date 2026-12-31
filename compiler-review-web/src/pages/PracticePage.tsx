@@ -193,11 +193,42 @@ function renderStemWithBlank(
   });
 }
 
+function readPracticeParams(): { tab: TabKey; hw: number | 'all'; q: string } {
+  const hash = window.location.hash;
+  const qs = hash.includes('?') ? hash.split('?')[1] : '';
+  const sp = new URLSearchParams(qs);
+  const tabRaw = sp.get('tab');
+  const tab: TabKey = tabRaw === 'labs' ? 'labs' : 'homework';
+  const hwRaw = (sp.get('hw') || '').replace(/^hw/i, '').trim();
+  const hwNum = Number(hwRaw);
+  const hw: number | 'all' = Number.isInteger(hwNum) && hwNum >= 1 && hwNum <= 8 ? hwNum : 'all';
+  const q = (sp.get('q') || '').trim();
+  return { tab, hw, q };
+}
+
+function writePracticeParams(params: { tab?: TabKey; hw?: number | 'all'; q?: string }) {
+  const sp = new URLSearchParams();
+  if (params.tab) sp.set('tab', params.tab);
+  if (params.hw && params.hw !== 'all') sp.set('hw', String(params.hw));
+  if (params.q) sp.set('q', params.q);
+  const qs = sp.toString();
+  const next = qs ? `#/practice?${qs}` : '#/practice';
+  if (window.location.hash !== next) {
+    window.history.replaceState(null, '', next);
+  }
+}
+
 export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
-  const [tab, setTab] = useState<TabKey>('homework');
-  const [hwFilter, setHwFilter] = useState<number | 'all'>('all');
+  const initParams = useMemo(() => readPracticeParams(), []);
+  const [tab, setTab] = useState<TabKey>(initParams.tab);
+  const [hwFilter, setHwFilter] = useState<number | 'all'>(initParams.hw);
+  const [highlightKey, setHighlightKey] = useState<string>('');
   const [query, setQuery] = useState('');
-  const [openHw, setOpenHw] = useState<Record<string, boolean>>({ hw1: true, hw2: true });
+  const [openHw, setOpenHw] = useState<Record<string, boolean>>(() => {
+    const base: Record<string, boolean> = { hw1: true, hw2: true };
+    if (initParams.hw !== 'all') base[`hw${initParams.hw}`] = true;
+    return base;
+  });
   const [openLab, setOpenLab] = useState<Record<string, boolean>>({ lab1: true, lab2: true, lab4: true });
   const [revealedAns, setRevealedAns] = useState<Record<string, boolean>>({});
   const [revealedCode, setRevealedCode] = useState<Record<string, boolean>>({});
@@ -209,6 +240,28 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
       return {};
     }
   });
+
+  // Sync URL hash params → state + smooth scroll to target problem
+  useEffect(() => {
+    const applyParams = () => {
+      const { tab: t, hw, q } = readPracticeParams();
+      setTab(t);
+      setHwFilter(hw);
+      if (hw !== 'all') setOpenHw((prev) => ({ ...prev, [`hw${hw}`]: true }));
+      if (q && hw !== 'all') {
+        const targetId = `prob-hw${hw}-${q}`;
+        setHighlightKey(`hw${hw}-${q}`);
+        window.setTimeout(() => {
+          const el = document.getElementById(targetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+        window.setTimeout(() => setHighlightKey(''), 2600);
+      }
+    };
+    applyParams();
+    window.addEventListener('hashchange', applyParams);
+    return () => window.removeEventListener('hashchange', applyParams);
+  }, []);
 
   useEffect(() => {
     try {
@@ -350,7 +403,10 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setHwFilter('all')}
+              onClick={() => {
+                setHwFilter('all');
+                writePracticeParams({ tab: 'homework', hw: 'all' });
+              }}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 hwFilter === 'all'
                   ? 'bg-slate-900 text-white dark:bg-indigo-600'
@@ -366,6 +422,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                 onClick={() => {
                   setHwFilter(hw.num);
                   setOpenHw((p) => ({ ...p, [hw.id]: true }));
+                  writePracticeParams({ tab: 'homework', hw: hw.num });
                 }}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   hwFilter === hw.num
@@ -467,13 +524,28 @@ export const PracticePage: React.FC<PracticePageProps> = ({ onNavigate }) => {
                         return (
                           <article
                             key={ansKey}
-                            className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs dark:border-slate-800 dark:bg-slate-950/55"
+                            id={`prob-${ansKey}`}
+                            className={`scroll-mt-24 space-y-3 rounded-xl border p-4 text-xs transition-all ${
+                              highlightKey === ansKey
+                                ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-400/70 dark:bg-indigo-950/40'
+                                : 'border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/55'
+                            }`}
                           >
                             {/* 题头 */}
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded bg-rose-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                              <button
+                                type="button"
+                                title="点击将本题链接写入地址栏并居中"
+                                onClick={() => {
+                                  writePracticeParams({ tab: 'homework', hw: hw.num, q: p.code });
+                                  setHighlightKey(ansKey);
+                                  document.getElementById(`prob-${ansKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                  window.setTimeout(() => setHighlightKey(''), 1800);
+                                }}
+                                className="rounded bg-rose-600 px-2 py-0.5 font-mono text-[11px] font-bold text-white transition hover:bg-rose-500"
+                              >
                                 {p.code}
-                              </span>
+                              </button>
                               <span className="rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300">
                                 {p.type}
                               </span>
