@@ -9,7 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { ChapterId } from '../../data/chapters';
-import { Ll1Simulator, LrSimulator } from './ParsingLabs';
+import { Ch03ParsingLabSuite } from './ParsingLabs';
 
 /* Ch01：6 阶段编译流水线实时演示 */
 const Ch01PipelineLab: React.FC = () => {
@@ -351,12 +351,7 @@ export const ChapterLab: React.FC<{ chapterId: ChapterId }> = ({ chapterId }) =>
     case 'ch02':
       return <Ch02RegexLab />;
     case 'ch03':
-      return (
-        <div className="space-y-4">
-          <Ll1Simulator />
-          <LrSimulator />
-        </div>
-      );
+      return <Ch03ParsingLabSuite />;
     case 'ch04':
       return <Ch04ScopeLab />;
     case 'ch05':
