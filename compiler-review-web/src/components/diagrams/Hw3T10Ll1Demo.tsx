@@ -9,7 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-type SubTab = 'rewrite' | 'table' | 'trace';
+type SubTab = 'rewrite' | 'ff' | 'table' | 'trace';
 
 const COLS = ['a', 'b', 'd', '#'] as const;
 const ROWS = ['A', "A'", 'B', "B'"] as const;
@@ -246,6 +246,7 @@ export const Hw3T10Ll1Demo: React.FC = () => {
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'rewrite' as const, label: '第(1)问 · 改写 LL(1)' },
+            { id: 'ff' as const, label: 'FIRST / FOLLOW 求法精讲' },
             { id: 'table' as const, label: '第(2)问 · 填预测分析表' },
             { id: 'trace' as const, label: '第(3)问 · aadl# 动画栈分析' },
           ].map((t) => (
@@ -304,6 +305,97 @@ export const Hw3T10Ll1Demo: React.FC = () => {
               B → d B&apos; <br />
               B&apos; → b B&apos; | ε
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab: Dedicated FIRST / FOLLOW Iterative Guide */}
+      {tab === 'ff' && (
+        <div className="space-y-2.5 text-[10.5px] leading-relaxed">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/5 p-3">
+              <div className="font-bold text-cyan-800 dark:text-cyan-300">
+                一、怎么求 FIRST（看左部，盯右部第 1 个字符）
+              </div>
+              <ol className="list-decimal space-y-0.5 pl-4 text-slate-700 dark:text-slate-300">
+                <li>右部第 1 个是<strong>终结符</strong>（<code>a/b/d</code>）→ 直接收进来，停；</li>
+                <li>右部就是 <code>ε</code> → 直接收进 <code>ε</code>，停；</li>
+                <li>右部第 1 个是<strong>非终结符 <code>Y</code></strong> → 先抄 <code>FIRST(Y)\{'{ε}'}</code>；只有 <code>ε ∈ FIRST(Y)</code> 才继续往右看（全能推空才补 <code>ε</code>）。</li>
+              </ol>
+              <div className="rounded bg-white/85 p-2 font-mono text-[10px] dark:bg-slate-900/70">
+                <div>1. A → <u>a</u>A&apos; &nbsp;⇒ FIRST(A) = {'{ a }'}</div>
+                <div>2. B → <u>d</u>B&apos; &nbsp;⇒ FIRST(B) = {'{ d }'}</div>
+                <div>3. B&apos; → <u>b</u>B&apos; | <u>ε</u> ⇒ FIRST(B&apos;) = {'{ b, ε }'}</div>
+                <div>4. A&apos; → <u>A</u>B | <u>ε</u> ⇒ 抄 FIRST(A)+ε = {'{ a, ε }'}</div>
+              </div>
+              <div className="text-[10px] font-semibold text-cyan-700 dark:text-cyan-300">
+                铁律：FIRST 里绝不出现 #（结束符）！
+              </div>
+            </div>
+
+            <div className="space-y-1.5 rounded-lg border border-amber-400/45 bg-amber-500/5 p-3">
+              <div className="font-bold text-amber-800 dark:text-amber-300">
+                二、怎么求 FOLLOW（去所有规则“右边”找它！）
+              </div>
+              <ol className="list-decimal space-y-0.5 pl-4 text-slate-700 dark:text-slate-300">
+                <li>若是<strong>文法开始符号</strong>（本题 <code>A</code>）→ 先放进 <code>#</code>；</li>
+                <li>右边看到 <code>…Xβ</code>（<code>X</code> 后面还有东西 <code>β</code>）→ 收 <code>FIRST(β)\{'{ε}'}</code>；</li>
+                <li>右边看到 <code>…X</code>（<strong>在最末尾</strong>）或 <code>β ⇒* ε</code> → 把<strong>左部 <code>FOLLOW</code></strong> 全抄给 <code>FOLLOW(X)</code>。</li>
+              </ol>
+              <div className="text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                铁律：FOLLOW 里绝不出现 ε！多扫几轮直到所有集合不再变大！
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Round Iterative Convergence Table */}
+          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table className="w-full min-w-[460px] border-collapse text-left font-mono text-[10.5px]">
+              <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                <tr>
+                  <th className="border-r border-slate-200 px-2.5 py-1.5 font-sans dark:border-slate-800">迭代轮次</th>
+                  <th className="px-2 py-1.5">FOLLOW(A)</th>
+                  <th className="px-2 py-1.5">FOLLOW(A&apos;)</th>
+                  <th className="px-2 py-1.5">FOLLOW(B)</th>
+                  <th className="px-2 py-1.5">FOLLOW(B&apos;)</th>
+                  <th className="px-2.5 py-1.5 font-sans">发生了什么？</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-950/50">
+                <tr>
+                  <td className="border-r border-slate-200 bg-slate-50 px-2.5 py-1.5 font-sans font-bold dark:border-slate-800 dark:bg-slate-900/60">初始</td>
+                  <td className="px-2 py-1.5 font-bold text-amber-700 dark:text-amber-300">{'{ # }'}</td>
+                  <td className="px-2 py-1.5 text-slate-400">∅</td>
+                  <td className="px-2 py-1.5 text-slate-400">∅</td>
+                  <td className="px-2 py-1.5 text-slate-400">∅</td>
+                  <td className="px-2.5 py-1.5 font-sans text-slate-600 dark:text-slate-300">规则①：开始符 A 先放入 #</td>
+                </tr>
+                <tr>
+                  <td className="border-r border-slate-200 bg-slate-50 px-2.5 py-1.5 font-sans font-bold dark:border-slate-800 dark:bg-slate-900/60">第 1 轮</td>
+                  <td className="px-2 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5">{'{ # }'}</td>
+                  <td className="px-2 py-1.5">{'{ # }'}</td>
+                  <td className="px-2 py-1.5">{'{ # }'}</td>
+                  <td className="px-2.5 py-1.5 font-sans text-slate-600 dark:text-slate-300">A&apos;→A<u>B</u> 给 A 添 <strong>d</strong>；末尾一路传下 #</td>
+                </tr>
+                <tr>
+                  <td className="border-r border-slate-200 bg-slate-50 px-2.5 py-1.5 font-sans font-bold dark:border-slate-800 dark:bg-slate-900/60">第 2 轮</td>
+                  <td className="px-2 py-1.5">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">{'{ d, # }'}</td>
+                  <td className="px-2.5 py-1.5 font-sans text-slate-600 dark:text-slate-300">A 新增的 <strong>d</strong> 顺着 A→aA&apos;→B→B&apos; 传到底！</td>
+                </tr>
+                <tr>
+                  <td className="border-r border-slate-200 bg-slate-50 px-2.5 py-1.5 font-sans font-bold dark:border-slate-800 dark:bg-slate-900/60">第 3 轮</td>
+                  <td className="px-2 py-1.5">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5">{'{ d, # }'}</td>
+                  <td className="px-2 py-1.5">{'{ d, # }'}</td>
+                  <td className="px-2.5 py-1.5 font-sans font-bold text-emerald-700 dark:text-emerald-300">✓ 所有集合不再变大，收敛结束！</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       )}
