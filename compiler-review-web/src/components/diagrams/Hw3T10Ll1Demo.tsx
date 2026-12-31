@@ -311,20 +311,30 @@ export const Hw3T10Ll1Demo: React.FC = () => {
       {/* Tab 2: FIRST / FOLLOW & Table */}
       {tab === 'table' && (
         <div className="space-y-2.5 text-[11px]">
-          <div className="grid gap-2 sm:grid-cols-2 font-mono">
-            <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
-              <div className="mb-1 font-sans font-bold text-slate-700 dark:text-slate-200">FIRST 集（看普通候选填表）</div>
-              <div>FIRST(A) = {'{ a }'}</div>
-              <div>FIRST(A&apos;) = {'{ a, ε }'}</div>
-              <div>FIRST(B) = {'{ d }'}</div>
-              <div>FIRST(B&apos;) = {'{ b, ε }'}</div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-1.5 rounded-lg border border-cyan-400/40 bg-slate-50/80 p-2.5 dark:border-cyan-500/30 dark:bg-slate-900/60">
+              <div className="font-bold text-cyan-800 dark:text-cyan-300">FIRST 集 · 谁能打头阵？（绝不含 #）</div>
+              <p className="text-[10px] leading-relaxed text-slate-600 dark:text-slate-300">
+                求法：看每条产生式<strong>右部第 1 个字符</strong>——终结符/<code>ε</code> 直接收；非终结符就抄它的 <code>FIRST</code>（含 <code>ε</code> 才继续往右看）。
+              </p>
+              <div className="space-y-0.5 font-mono text-[10.5px]">
+                <div>FIRST(A) = <strong>{'{ a }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← A→<u>a</u>A&apos;，开头是终结符 a</span></div>
+                <div>FIRST(A&apos;) = <strong>{'{ a, ε }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← A&apos;→<u>A</u>B 抄 FIRST(A) + 候选 ε</span></div>
+                <div>FIRST(B) = <strong>{'{ d }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← B→<u>d</u>B&apos;，开头是终结符 d</span></div>
+                <div>FIRST(B&apos;) = <strong>{'{ b, ε }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← B&apos;→<u>b</u>B&apos; 拿 b + 候选 ε</span></div>
+              </div>
             </div>
-            <div className="rounded-lg border border-amber-300/70 bg-amber-50/60 p-2.5 dark:border-amber-800/60 dark:bg-amber-950/25">
-              <div className="mb-1 font-sans font-bold text-amber-800 dark:text-amber-300">FOLLOW 集（看 ε 产生式填表！）</div>
-              <div>FOLLOW(A) = {'{ d, # }'} <span className="font-sans text-[10px] text-slate-500">(开始符# + A&apos;→AB)</span></div>
-              <div>FOLLOW(A&apos;) = {'{ d, # }'} <span className="font-sans text-[10px] text-slate-500">(继承 A)</span></div>
-              <div>FOLLOW(B) = {'{ d, # }'} <span className="font-sans text-[10px] text-slate-500">(继承 A&apos;)</span></div>
-              <div>FOLLOW(B&apos;) = {'{ d, # }'} <span className="font-sans text-[10px] text-slate-500">(继承 B)</span></div>
+            <div className="space-y-1.5 rounded-lg border border-amber-400/50 bg-amber-50/60 p-2.5 dark:border-amber-700/60 dark:bg-amber-950/25">
+              <div className="font-bold text-amber-800 dark:text-amber-300">FOLLOW 集 · 谁紧跟在它后面？（绝不含 ε）</div>
+              <p className="text-[10px] leading-relaxed text-slate-700 dark:text-slate-300">
+                求法：① 开始符先加 <code>#</code>；② 找它出现在<strong>右部</strong>哪条规则里，后面有人就收 <code>FIRST(后面)\{'{ε}'}</code>；③ 在<strong>最末尾</strong>就抄左部 <code>FOLLOW</code>！
+              </p>
+              <div className="space-y-0.5 font-mono text-[10.5px]">
+                <div>FOLLOW(A) = <strong>{'{ d, # }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← 开始符 #；A&apos;→A<u>B</u> 加 FIRST(B)=d</span></div>
+                <div>FOLLOW(A&apos;) = <strong>{'{ d, # }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← A→a<u>A&apos;</u> 在末尾，抄 FOLLOW(A)</span></div>
+                <div>FOLLOW(B) = <strong>{'{ d, # }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← A&apos;→A<u>B</u> 在末尾，抄 FOLLOW(A&apos;)</span></div>
+                <div>FOLLOW(B&apos;) = <strong>{'{ d, # }'}</strong> <span className="font-sans text-[9.5px] text-slate-500">← B→d<u>B&apos;</u> 在末尾，抄 FOLLOW(B)</span></div>
+              </div>
             </div>
           </div>
 
