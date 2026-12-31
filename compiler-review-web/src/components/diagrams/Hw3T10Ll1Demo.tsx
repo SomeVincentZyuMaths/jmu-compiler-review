@@ -209,6 +209,38 @@ export const Hw3T10Ll1Demo: React.FC = () => {
 
   return (
     <div className="space-y-3 rounded-xl border border-cyan-200/80 bg-white/95 p-3.5 shadow-sm dark:border-cyan-500/30 dark:bg-slate-950/75">
+      {/* Engineering Origin Card */}
+      <details open className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 p-2.5 text-[10.5px] leading-relaxed">
+        <summary className="cursor-pointer font-bold text-indigo-800 dark:text-indigo-300">
+          🧭 工程初心：1960s 的先驱为什么发明 LL(1)？这题为什么正好拆成 (1) → (2) → (3)？
+        </summary>
+        <div className="mt-2 space-y-1.5 text-slate-700 dark:text-slate-300">
+          <p>
+            1968 年 Lewis &amp; Stearns 形式化定义了 <strong>LL(k)</strong>（随后 Niklaus Wirth 在 1970 年设计 Pascal 时将自顶向下预测分析推广开）。当时机器内存只有几十 KB、CPU 极慢，<strong>绝不能接受“猜错分支就回溯重来”的指数级开销</strong>——先驱想要一个<strong>只扫一遍源码、永远不倒车、代码小到好手写</strong>的语法分析器。
+          </p>
+          <p className="rounded bg-white/80 px-2 py-1 font-mono text-[10px] text-indigo-800 dark:bg-slate-900/70 dark:text-indigo-200">
+            LL(1) = <strong>L</strong>eft-to-right（从左到右扫源码）+ <strong>L</strong>eftmost（最左推导）+ <strong>(1)</strong> 只偷看 1 个字符拍板，永不回溯！
+          </p>
+          <div className="grid gap-1.5 pt-0.5 sm:grid-cols-3">
+            <div className="rounded border border-slate-200/80 bg-white/75 p-2 dark:border-slate-800 dark:bg-slate-900/60">
+              <strong className="text-amber-700 dark:text-amber-300">为何有 (1) 改写文法？</strong>
+              <p className="mt-0.5">人写规范爱用左递归和公共开头，但“不回溯+只看1符”的机器遇上会爆栈/撞车，所以必须先等价改写。</p>
+            </div>
+            <div className="rounded border border-slate-200/80 bg-white/75 p-2 dark:border-slate-800 dark:bg-slate-900/60">
+              <strong className="text-cyan-700 dark:text-cyan-300">为何有 (2) 造分析表？</strong>
+              <p className="mt-0.5">把所有决策提前在<strong>编译期</strong>算死成二维数组 <code>M[栈顶][输入符]</code>，运行期 <code>O(1)</code> 查表，零猜测。</p>
+            </div>
+            <div className="rounded border border-slate-200/80 bg-white/75 p-2 dark:border-slate-800 dark:bg-slate-900/60">
+              <strong className="text-rose-700 dark:text-rose-300">为何 (3) 故意塞非法符 l？</strong>
+              <p className="mt-0.5">这就是 Parser 真正 <code>O(n)</code> 主循环；遇到空表项立刻精准报语法错，证明它既不死循环也不瞎放行。</p>
+            </div>
+          </div>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            <strong>今日工业界延续：</strong>LL 家族亲兄弟「手写递归下降」仍在 <strong>GCC、Clang/LLVM、Rust (rustc)、Go、TypeScript (tsc)</strong> 中广泛使用（方便定制人话报错！）；自动生成代表是 <strong>ANTLR</strong>。
+          </p>
+        </div>
+      </details>
+
       {/* Sub-tabs matching the 3 exam sub-questions */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
