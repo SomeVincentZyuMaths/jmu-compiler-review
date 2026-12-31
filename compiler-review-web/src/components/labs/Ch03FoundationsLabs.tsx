@@ -386,6 +386,53 @@ export const FirstFollowLab: React.FC = () => {
 
   return (
     <div className="space-y-3 rounded-2xl border border-amber-200/80 bg-white/95 p-4 shadow-sm dark:border-amber-900/50 dark:bg-slate-950/75">
+      {/* Formal Definitions, 3-Step Algorithms & Exam Writing Guide */}
+      <div className="grid gap-2.5 lg:grid-cols-2 text-[11px] leading-relaxed">
+        <div className="space-y-1.5 rounded-xl border border-amber-400/40 bg-amber-500/5 p-3">
+          <div className="font-bold text-amber-800 dark:text-amber-300">
+            FIRST(α) · 首终结符集（谁能打头阵？）
+          </div>
+          <p className="text-slate-700 dark:text-slate-300">
+            <strong>正式定义：</strong>从串 <code>α</code> 推导出的所有串中，<strong>最左边第一个出现的终结符</strong>的集合；若 <code>α ⇒* ε</code>，则把 <code>ε</code> 也放进来。
+          </p>
+          <div className="rounded-lg bg-white/80 p-2 text-[10.5px] dark:bg-slate-900/70">
+            <div className="font-bold text-slate-800 dark:text-slate-100">怎么求（3 条铁律，循环直到集合不再变大）：</div>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-700 dark:text-slate-300">
+              <li><code>α</code> 开头是<strong>终结符</strong> <code>a</code> → 直接加入 <code>a</code>，停！</li>
+              <li><code>α</code> 是 <code>ε</code> → 加入 <code>ε</code>，停！</li>
+              <li><code>α</code> 开头是<strong>非终结符</strong> <code>X₁X₂…</code> → 先抄 <code>FIRST(X₁)\{'{ε}'}</code>；只有当 <code>ε ∈ FIRST(X₁)</code> 时才继续看 <code>X₂</code>；如果全部都能推 <code>ε</code>，最后补上 <code>ε</code>。</li>
+            </ul>
+          </div>
+          <p className="rounded bg-amber-500/10 px-2 py-1 font-mono text-[10px] text-amber-900 dark:text-amber-200">
+            考场写法：FIRST(A) = {'{ i }'}  （集合必带花括号；绝对<strong>不含 #</strong>）
+          </p>
+        </div>
+
+        <div className="space-y-1.5 rounded-xl border border-indigo-400/40 bg-indigo-500/5 p-3">
+          <div className="font-bold text-indigo-800 dark:text-indigo-300">
+            FOLLOW(A) · 后随符号集（谁紧跟在 A 后面？）
+          </div>
+          <p className="text-slate-700 dark:text-slate-300">
+            <strong>正式定义：</strong>在所有合法句型中，<strong>紧跟在非终结符 <code>A</code> 右边</strong>的终结符集合；若 <code>A</code> 能出现在句型最末尾，则包含结束符 <code>#</code>。
+          </p>
+          <div className="rounded-lg bg-white/80 p-2 text-[10.5px] dark:bg-slate-900/70">
+            <div className="font-bold text-slate-800 dark:text-slate-100">怎么求（3 条铁律，循环直到集合不再变大）：</div>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-700 dark:text-slate-300">
+              <li>若 <code>A</code> 是<strong>开始符号</strong> → 先塞进 <code>#</code>！</li>
+              <li>看到 <code>B → …Aβ</code> → 把 <code>FIRST(β)\{'{ε}'}</code> 加入 <code>FOLLOW(A)</code>（<strong>绝不放 ε！</strong>）。</li>
+              <li>看到 <code>B → …A</code>（在最末尾）或 <code>B → …Aβ</code> 且 <code>β ⇒* ε</code> → 把 <code>FOLLOW(B)</code> 全部并入 <code>FOLLOW(A)</code>。</li>
+            </ul>
+          </div>
+          <p className="rounded bg-indigo-500/10 px-2 py-1 font-mono text-[10px] text-indigo-900 dark:text-indigo-200">
+            考场写法：FOLLOW(T) = {'{ +, # }'}  （集合必带花括号；绝对<strong>不含 ε</strong>）
+          </p>
+        </div>
+      </div>
+
+      <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10.5px] text-emerald-900 dark:text-emerald-200">
+        <strong>考场保命提示：</strong>① <code>总复习-1</code> P139/P140 标注了「计算方法：考试不要求！」，样题 2/3 也都<strong>直接给出 FIRST/FOLLOW</strong>，重点是看懂含义、会填表！② <strong>写集合防扣分口诀：FIRST 里绝无 <code>#</code>，FOLLOW 里绝无 <code>ε</code>！</strong>③ 用 <code>if / else if</code> 理解：<code>FIRST</code> 是“进去干活的条件”，<code>FOLLOW</code> 是“走 <code>ε</code> 直接 <code>return;</code> 的条件”。
+      </p>
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] dark:bg-slate-800">
