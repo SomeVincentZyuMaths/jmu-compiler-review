@@ -10,7 +10,8 @@ export type DiagramKey =
   | 't11-dfa'
   | 't13-counter'
   | 't14-options'
-  | 't14-dfa';
+  | 't14-dfa'
+  | 'hw3-t10-ll1';
 
 export interface HwProblem {
   code: string;
@@ -677,6 +678,7 @@ void T_prime() { if (tok==',') { match(','); S(); T_prime(); } /* else ε */ }`,
 (1) 试给出与 G[A] 等价的 LL(1) 文法 G'[A]；
 (2) 构造 G'[A] 的 LL(1) 分析表；
 (3) 给出输入串 aadl# 的分析过程。`,
+        answerPrepDiagram: 'hw3-t10-ll1',
         hints: [
           '`A` 提左因子 `a` → `A → aA\', A\' → AB | ε`；`B` 消左递归 → `B → dB\', B\' → bB\' | ε`。',
           '注意 `A\'` 能推空 `ε`，填表时要把 `A\'→ε` 填进 `FOLLOW(A\')` 列里！',

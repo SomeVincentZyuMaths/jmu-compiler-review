@@ -30,6 +30,7 @@ import {
   T14OptionsGridGraph,
 } from '../components/diagrams/Hw2AutomataDiagrams';
 import { T11SubsetConstructionDemo } from '../components/diagrams/T11SubsetConstructionDemo';
+import { Hw3T10Ll1Demo } from '../components/diagrams/Hw3T10Ll1Demo';
 
 interface PracticePageProps {
   onNavigate: (r: AppRoute) => void;
@@ -73,6 +74,8 @@ function renderDiagram(key?: DiagramKey): React.ReactNode {
       return <T14OptionsGridGraph />;
     case 't14-dfa':
       return <T14DfaGraph />;
+    case 'hw3-t10-ll1':
+      return <Hw3T10Ll1Demo />;
     default:
       return null;
   }
