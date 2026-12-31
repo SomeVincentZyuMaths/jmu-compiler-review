@@ -961,7 +961,34 @@ D．立即停止编译，待用户改正后再继续`,
         fullPrompt: '6、静态语义检查是编译程序对源程序的最后一次检查，包括哪些内容？举例说明且会提示哪些错误。',
         hints: ['背 4 个词：类型、标识符、控制流、一致性，每项配一个最简单的 C 例子。'],
         answer:
-          '① 类型检查：实数赋整型 → 提示赋值类型不匹配；\n② 标识符检查：使用未定义变量 → 提示标识符未声明；\n③ 控制流检查：有返回值函数无 return → 提示缺少返回值；\n④ 一致性检查：实参与形参个数不符 → 提示参数个数不匹配。',
+          '静态语义检查是在**编译阶段（程序运行前）**完成的语义合法性检查，主要包含 4 项内容（对照官方第 4 章答案 P9）：\n① 类型检查（Type Checking）：检查运算、赋值、函数调用的类型是否相容。\n② 标识符检查（Identifier / Scope Check）：检查标识符是否预先声明、是否重复定义、是否超出作用域。\n③ 控制流检查（Control-Flow Check）：检查分支、循环、函数返回等控制结构是否合法。\n④ 一致性检查（Consistency Check）：检查函数实参与形参数量/类型一致、数组声明与使用一致等。',
+        table: {
+          caption: '4 类静态语义检查 · 完整 C 代码举例 & 典型编译器报错（考场任挑 1~2 个写即可拿满分）',
+          headers: ['检查类别', '常见错误代码例子（C / 类 C）', '编译器典型报错提示'],
+          rows: [
+            [
+              '**① 类型检查**\nType Checking',
+              '• `int x = 3.14;`（官方例：实数赋整型，C 会警告并截断）\n• `int x = "hi";` 或 `char x; int *y; if (x > y)`\n• `a[1.5] = 0;`（数组下标非整型）\n• `func1 = 3;`（函数名/常量作非法左值）',
+              '• 赋值类型不匹配（incompatible types / narrowing）\n• 指针与字符/字符串无法直接比较或运算\n• array subscript is not an integer\n• assignment to function / lvalue required',
+            ],
+            [
+              '**② 标识符检查**\nIdentifier / Scope',
+              '• `printf("%d", var1);`（官方例：使用未定义变量）\n• `int x = 1; int x = 2;`（同一作用域重复定义）\n• `{ int z = 1; } z = 2;`（离开块后越界访问）',
+              '• 标识符未声明（undeclared identifier）\n• 重复定义（redefinition of \'x\'）\n• 超出作用域 / 未定义引用',
+            ],
+            [
+              '**③ 控制流检查**\nControl-Flow',
+              '• `int f() { int a = 1; }`（官方例：有返回值函数缺 `return`）\n• `int main() { break; }`（`break`/`continue` 写在循环/开关外）\n• `switch(k) { case 1: ... case 1: ... }`（重复 `case` 值）',
+              '• 缺少返回值（non-void function does not return）\n• break/continue statement not within loop\n• duplicate case value',
+            ],
+            [
+              '**④ 一致性检查**\nConsistency',
+              '• `int add(int a, int b); add(1);`（官方例：实参形参个数不符）\n• `int a[10]; a[1][2] = 0;`（数组维数/使用不一致）\n• `int g(int); float g(int) {}`（声明与定义签名不一致）',
+              '• 参数个数/类型不匹配（too few/many arguments）\n• 数组下标维数错误（subscripted value is not array）\n• 函数声明冲突（conflicting types）',
+            ],
+          ],
+        },
+        pitfall: '区分动/静态！**除数为 0、死循环、数组下标运行期越界、空指针解引用**属于**动态语义错误**（运行阶段才能发现，见下一题 `T7`），千万别错写进静态语义检查例子里！',
       },
       {
         code: 'T7',
